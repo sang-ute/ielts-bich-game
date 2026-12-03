@@ -214,7 +214,9 @@
         h("button", { class: "action", type: "button", onclick: function () { go("mixed"); } },
           h("span", { class: "action-title" }, "Mixed challenge"), h("span", { class: "action-sub" }, "10 random questions from every lesson. A quick warm-up for class.")),
         h("button", { class: "action judge", type: "button", onclick: function () { go("judge"); } },
-          h("span", { class: "action-title" }, "Speaking judge"), judgeSub)),
+          h("span", { class: "action-title" }, "Speaking judge"), judgeSub),
+        h("a", { class: "action exam", href: (CFG.siteUrl || "") + "exam/week-4/" },
+          h("span", { class: "action-title" }, "Week 4 exam"), h("span", { class: "action-sub" }, "Homework test: -ed sounds and listening. 34 questions, 30 minutes."))),
       h("div", { class: "section-head" }, h("h2", null, "Lessons"), h("span", { class: "note" }, UNITS.length + " lessons · " + acts + " activities")),
       h("div", { class: "units" }, UNITS.map(function (u, i) {
         var auto = u.activities.filter(isAuto), got = 0;

@@ -28,14 +28,17 @@ jobs:
           node-version: lts/*
 
       - name: Check scripts for syntax errors
-        run: for f in site/*.js; do node --check "$f"; done
+        run: find site -name '*.js' -print0 | xargs -0 -n1 node --check
 
       # GitHub Pages lets browsers cache files for 10 minutes. Adding the commit
-      # to each file link makes browsers fetch the new CSS and JS after every deploy.
+      # to each local CSS/JS link (in every page, exams included) makes browsers
+      # fetch the new files after every deploy. Links with ":" (Google Fonts) are skipped.
       - name: Version asset links
         run: |
-          sed -i -E "s/(app\.css|config\.js|content\.js|app\.js)\"/\1?v=${GITHUB_SHA::7}\"/g" site/index.html
-          grep -E "\?v=" site/index.html
+          find site -name index.html | while read -r f; do
+            sed -i -E "s#((href|src)=\"[^\":]+\.(css|js))\"#\1?v=${GITHUB_SHA::7}\"#g" "$f"
+            echo "== $f"; grep -oE "(href|src)=\"[^\"]+\?v=[^\"]+\"" "$f"
+          done
 
       - uses: actions/configure-pages@v5
 
