@@ -17,6 +17,7 @@
  * After editing this file or the properties, use Deploy > Manage deployments > Edit >
  * Version: New version, so the same URL serves the new code.
  */
+var SHEET_ID = '1DS9xtgoTyWbpBoDlGuspjkznYp9-Oq0DoR1v8tGbAcQ'; // IELTS Practice Quest scores
 var SHEET_NAME = 'Scores';
 var HEADERS = ['Time', 'Student', 'Lesson', 'Activity', 'Type', 'Score', 'Total', 'Percent', 'Details', 'Device ID'];
 var API_URL = 'https://api.anthropic.com/v1/messages';
@@ -70,8 +71,16 @@ function saveScore_(data) {
   }
 }
 
+// Run this once from the editor (Run > authorize) so Google asks for permission.
+function authorize() {
+  sheet_();
+  PropertiesService.getScriptProperties();
+  return 'ok';
+}
+
 function sheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  // Works both when the script is attached to the sheet and when it's a standalone project.
+  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sh.getLastRow() === 0) {
     sh.appendRow(HEADERS);

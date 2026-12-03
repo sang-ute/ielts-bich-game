@@ -7,5 +7,5 @@
 window.QUEST_CONFIG = {
   siteUrl: "https://sang-ute.github.io/ielts-bich-game/",
   classUrl: "https://claude.ai/artifact/WfkyKywkapCviNqJuL7cLR",
-  scriptUrl: ""
+  scriptUrl: "https://script.google.com/macros/s/AKfycbyR33xlWsmj4qtN9EWUGZ0FSfPUlt5Mu7Cb4ZAs8or7O2VP8bksYOnnG_5rIlgHegINdQ/exec"
 };

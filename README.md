@@ -26,7 +26,7 @@ Each homework exam is its own page under `site/exam/`, written in Times New Roma
 
 - **Week 4** (`site/exam/week-4/`): -ed sounds and listening, 34 questions, 30 minutes.
   https://sang-ute.github.io/ielts-bich-game/exam/week-4/
-  The listening clips in `audio/` play at most twice. Questions, answers and explanations
+  The listening clips in `audio/` (MP3, made with the open-source Kokoro voices) play at most twice. Questions, answers and explanations
   are at the top of `exam.js`. The final score goes to the class sheet when `scriptUrl` is set.
 
 ## The class script: scores and AI judge

@@ -306,7 +306,7 @@
     var btn = box.querySelector(".play");
     var bar = box.querySelector(".meter i");
     var left = box.querySelector(".left");
-    var au = audios[clip] || (audios[clip] = new Audio("audio/" + clip + ".wav"));
+    var au = audios[clip] || (audios[clip] = new Audio("audio/" + clip + ".mp3"));
     au.preload = "auto";
     function refresh() {
       var n = MAX_PLAYS - (S.plays[clip] || 0);
