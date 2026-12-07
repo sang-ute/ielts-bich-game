@@ -1,13 +1,14 @@
 # IELTS Practice Quest
 
-A browser game built from the IELTS class materials for 11–19 November:
+A browser game built from the IELTS class materials from 11 November to 7 December:
 
 - **Homework (11 Nov):** prepositions *in / on / at* and food vocabulary
 - **Lecture 2 (12 Nov):** advertising vocabulary, collocations and grammar
 - **Speaking slides + Part 1 recording (18 Nov):** test format, A-R-E, OREO, tidiness questions
 - **Writing slides (19 Nov):** essay types, PEEL, overviews, linkers, formal style
+- **A memorable trip (7 Dec):** travel words, -ed sounds, past simple vs past continuous, Part 1/2/3 travel questions
 
-It has five lessons and 30 activities:
+It has six lessons and 37 activities:
 
 | Type | What students do |
 |---|---|

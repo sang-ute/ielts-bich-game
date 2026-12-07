@@ -1,6 +1,7 @@
 /* Lesson content for IELTS Practice Quest.
  * Built from the class materials: Homework 11 Nov, Lecture 2 (Advertising) 12 Nov,
- * Speaking tips slides + Part 1 "Tidiness" recording 18 Nov, Writing tips slides 19 Nov.
+ * Speaking tips slides + Part 1 "Tidiness" recording 18 Nov, Writing tips slides 19 Nov,
+ * "A memorable trip" lesson slides 7 Dec.
  *
  * Activity kinds:
  *   mcq   items: {q, options[], answer: index | [indexes], explain}
@@ -13,7 +14,7 @@
  */
 window.QUEST = {
   title: "IELTS Practice Quest",
-  dates: "Lessons 11–19 Nov",
+  dates: "Lessons 11 Nov – 7 Dec",
   units: [
     // ------------------------------------------------------------------ 1
     {
@@ -610,6 +611,118 @@ window.QUEST = {
               minWords: 30,
               maxWords: 80
             }
+          ]
+        }
+      ]
+    },
+    // ------------------------------------------------------------------ 6
+    {
+      id: "trip",
+      title: "A memorable trip",
+      subtitle: "Travel words · past tenses · telling a story",
+      source: "Lesson slides · 7 Dec",
+      color: "coral",
+      activities: [
+        {
+          id: "trip-match",
+          kind: "match",
+          title: "Travel words",
+          intro: "Drag each meaning next to its word.",
+          rounds: [
+            {
+              prompt: "Words from the lesson",
+              left: "Word", right: "Meaning",
+              pairs: [
+                ["breathtaking", "so beautiful that you stop and look"],
+                ["exhausting", "very, very tiring"],
+                ["set off", "start a journey"],
+                ["packed", "full of people"],
+                ["affordable", "not expensive"],
+                ["go sightseeing", "visit famous places as a tourist"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "trip-gaps",
+          kind: "fill",
+          title: "Fill the gaps",
+          intro: "Type the missing word, or tap one from the box.",
+          bank: ["set off", "breathtaking", "sightseeing", "packed", "affordable", "exhausted"],
+          items: [
+            { q: "We ___ at 5 a.m. to avoid the traffic.", answers: ["set off"], explain: "Set off = start a journey." },
+            { q: "The view from the top was ___.", answers: ["breathtaking"], explain: "Breathtaking = extremely beautiful. Much stronger than 'nice'." },
+            { q: "On the first day, we went ___ in the old town.", answers: ["sightseeing"], explain: "Go sightseeing: visit the famous places." },
+            { q: "The night market was ___ with tourists.", answers: ["packed"], explain: "Packed (with people) = very crowded." },
+            { q: "The hotel was clean and ___, only $20 a night.", answers: ["affordable"], explain: "Affordable = not expensive." },
+            { q: "After a 10-hour bus ride, we were ___.", answers: ["exhausted"], explain: "People feel exhausted (-ed). The bus ride is exhausting (-ing)." }
+          ]
+        },
+        {
+          id: "trip-edsounds",
+          kind: "sort",
+          title: "-ed sounds on holiday",
+          intro: "Last week's rules: Tiền Đô → /ɪd/, Khi Sang Sông Phải Chờ Thu Phí → /t/, the rest → /d/.",
+          rounds: [
+            {
+              prompt: "Sort the travel verbs by their -ed sound",
+              buckets: ["/t/", "/d/", "/ɪd/"],
+              items: [["booked", "/t/"], ["packed", "/t/"], ["walked", "/t/"], ["arrived", "/d/"], ["stayed", "/d/"], ["travelled", "/d/"], ["visited", "/ɪd/"], ["rented", "/ɪd/"], ["landed", "/ɪd/"]]
+            }
+          ]
+        },
+        {
+          id: "trip-tenses",
+          kind: "mcq",
+          title: "Past simple or past continuous?",
+          intro: "Choose the right form to tell the story.",
+          items: [
+            { q: "Last summer we ___ to Phu Quoc.", options: ["go", "went", "were going"], answer: 1, explain: "A finished trip in the past: past simple." },
+            { q: "The sun ___ when we arrived.", options: ["shone", "was shining", "shines"], answer: 1, explain: "Background to the story: past continuous." },
+            { q: "We were swimming when it ___ to rain.", options: ["started", "was starting", "starts"], answer: 0, explain: "The short action that interrupts the longer one: past simple." },
+            { q: "While we ___ up the mountain, the fog came in.", options: ["drove", "were driving", "drive"], answer: 1, explain: "While + the longer action in progress: past continuous." },
+            { q: "___, we missed the last ferry.", options: ["Unfortunately", "First", "In the end of"], answer: 0, explain: "Unfortunately introduces a bad surprise. 'In the end of' is wrong: say 'In the end' or 'At the end of the trip'." },
+            { q: "I ___ the trip very much.", options: ["enjoy", "was enjoying", "enjoyed"], answer: 2, explain: "Your feeling about the whole finished trip: past simple. Enjoyed ends in /d/." }
+          ]
+        },
+        {
+          id: "trip-story",
+          kind: "order",
+          title: "Put the story in order",
+          intro: "Drag the sentences into order. The linkers are the clues.",
+          rounds: [
+            {
+              prompt: "A morning in the mountains",
+              items: ["We set off from Hanoi at 6 a.m.", "While we were driving up the mountain, the fog came in.", "Suddenly, the sky cleared.", "Finally, we reached the top and the view was breathtaking."]
+            },
+            {
+              prompt: "Part 2 · your 2 minutes",
+              slots: ["Introduce", "Set off", "What happened", "Why you remember it"],
+              items: ["I'd like to talk about a trip to Sa Pa last winter.", "We set off on a night bus, and the ride was exhausting.", "While we were walking through the rice terraces, the fog suddenly cleared.", "In the end, it was unforgettable because it was my first time seeing mountains."]
+            }
+          ]
+        },
+        {
+          id: "trip-p1",
+          kind: "speak",
+          title: "Part 1: travelling",
+          intro: "Answer with A-R-E. Watch the tense in the past questions.",
+          tasks: [
+            { id: "trip-like", part: 1, title: "Do you like travelling?", question: "Do you like travelling?", method: "ARE", time: 30, targetWords: ["relaxing", "explore", "local food", "sightseeing"], minTarget: 1 },
+            { id: "trip-last", part: 1, title: "Your last holiday", question: "Where did you go on your last holiday?", method: "ARE", time: 30, targetWords: ["went", "visited", "stayed", "set off"], minTarget: 1 },
+            { id: "trip-alone", part: 1, title: "Alone or with others?", question: "Do you prefer travelling alone or with others?", method: "ARE", time: 30, targetWords: ["prefer", "friends", "family", "alone"], minTarget: 1 },
+            { id: "trip-future", part: 1, title: "A future trip", question: "Is there a place you'd like to visit in the future?", method: "ARE", time: 30, targetWords: ["I'd like to", "I'd love to", "visit"], minTarget: 1 }
+          ]
+        },
+        {
+          id: "trip-p23",
+          kind: "speak",
+          title: "Parts 2 and 3",
+          intro: "The cue card from the slides, plus two Part 3 questions.",
+          tasks: [
+            { id: "p2-trip", part: 2, title: "A trip you remember", question: "Describe a trip you remember well.", cue: ["where you went", "who you went with", "what you did there", "and explain why you remember it"], method: "P2", prep: 60, time: 120, targetWords: ["set off", "while", "suddenly", "in the end", "breathtaking", "unforgettable"], minTarget: 2 },
+            { id: "p3-tourism", part: 3, title: "Tourism", question: "Is tourism good or bad for a local area?", method: "OREO", time: 60, targetWords: ["jobs", "packed", "polluted", "however"], minTarget: 1 },
+            { id: "p3-future-travel", part: 3, title: "Travel in the future", question: "Will people travel more or less in the future?", method: "OREO", time: 60 }
           ]
         }
       ]
