@@ -7,8 +7,9 @@ A browser game built from the IELTS class materials from 11 November to 7 Decemb
 - **Speaking slides + Part 1 recording (18 Nov):** test format, A-R-E, OREO, tidiness questions
 - **Writing slides (19 Nov):** essay types, PEEL, overviews, linkers, formal style
 - **A memorable trip (7 Dec):** travel words, -ed sounds, past simple vs past continuous, Part 1/2/3 travel questions
+- **Reading tips slides:** the test format, skim vs scan, paraphrases, True/False/Not Given, matching headings, word limits
 
-It has six lessons and 37 activities:
+It has seven lessons and 44 activities:
 
 | Type | What students do |
 |---|---|
@@ -20,6 +21,23 @@ It has six lessons and 37 activities:
 
 - Public site: https://sang-ute.github.io/ielts-bich-game/
 - Class version on claude.ai: https://claude.ai/artifact/WfkyKywkapCviNqJuL7cLR (opens for people the owner shares it with)
+
+## Reading tests
+
+`site/reading/` has three IELTS Academic-style passages that get harder (17, 20 and 23 minutes,
+following the slides' time plan). Together they have 40 questions, like the real test:
+matching headings, matching information, True/False/Not Given, Yes/No/Not Given, multiple choice,
+sentence and summary completion with word limits, and short answers.
+https://sang-ute.github.io/ielts-bich-game/reading/
+
+- Passage and questions sit side by side; on a phone, tabs switch between them.
+- Every answer, the timer and past scores are saved in the browser, so a student can close the page and carry on.
+- Completion answers over the word limit are marked wrong, as in the real test, and a live word count warns first.
+- Results show the score, a rough band, and an explanation for every question with the line from the passage.
+- Finished tests are sent to the class sheet with every answer, exactly like the weekly exams (below),
+  so they appear on the marking page and in *View your work*.
+
+Passages and questions are in `site/reading/tests.js`; the file header describes the format.
 
 ## Weekly exams
 
@@ -35,7 +53,7 @@ Every exam submission also saves each answer, so it can be checked later:
 - **Students** get a **View your work** button on the results page, and the start page lists
   their past attempts. Each attempt has a private link (`?work=<id>`) that shows every answer,
   the correct answer, and the teacher's marks and comments once they are added.
-- **Teacher:** open `exam/week-4/?teacher` and enter the teacher key, which is in cell B1 of the
+- **Teacher:** open `exam/week-4/?teacher` (or `reading/?teacher`; both list every exam and reading test) and enter the teacher key, which is in cell B1 of the
   sheet's **Settings** tab (or the `TEACHER_KEY` script property, which takes priority). The page lists the
   submissions. Open one to mark each answer ✓ or ✗ (it starts from the automatic mark), add comments
   and a note, then **Save marks**.
@@ -43,7 +61,8 @@ Every exam submission also saves each answer, so it can be checked later:
   the note. The *Exam answers* tab has one row per question, with the teacher's mark and comment.
 
 To add a new weekly exam, copy `site/exam/week-4/` and change `EXAM_ID`, `LESSON` and the questions.
-Saving answers and marking work the same way for every exam.
+The work and marking pages are shared (`site/exam/work.js`, styles in `site/exam/exam.css`), so saving answers
+and marking work the same way on every page.
 
 ## The class script: scores and AI judge
 

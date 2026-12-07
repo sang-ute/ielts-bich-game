@@ -1,10 +1,10 @@
 /* Lesson content for IELTS Practice Quest.
  * Built from the class materials: Homework 11 Nov, Lecture 2 (Advertising) 12 Nov,
  * Speaking tips slides + Part 1 "Tidiness" recording 18 Nov, Writing tips slides 19 Nov,
- * "A memorable trip" lesson slides 7 Dec.
+ * "A memorable trip" lesson slides 7 Dec, Reading tips slides.
  *
  * Activity kinds:
- *   mcq   items: {q, options[], answer: index | [indexes], explain}
+ *   mcq   items: {q, options[], answer: index | [indexes], explain}; optional text (a short extract shown above q)
  *   fill  items: {q (with ___), answers[], explain}; optional bank[] of tap-to-insert words
  *   sort  rounds: {prompt, buckets[], items: [[text, bucket], ...]}
  *   match rounds: {prompt, left, right, pairs: [[left, right, [also accepted rights]?], ...]}
@@ -723,6 +723,140 @@ window.QUEST = {
             { id: "p2-trip", part: 2, title: "A trip you remember", question: "Describe a trip you remember well.", cue: ["where you went", "who you went with", "what you did there", "and explain why you remember it"], method: "P2", prep: 60, time: 120, targetWords: ["set off", "while", "suddenly", "in the end", "breathtaking", "unforgettable"], minTarget: 2 },
             { id: "p3-tourism", part: 3, title: "Tourism", question: "Is tourism good or bad for a local area?", method: "OREO", time: 60, targetWords: ["jobs", "packed", "polluted", "however"], minTarget: 1 },
             { id: "p3-future-travel", part: 3, title: "Travel in the future", question: "Will people travel more or less in the future?", method: "OREO", time: 60 }
+          ]
+        }
+      ]
+    },
+    // ------------------------------------------------------------------ 7
+    {
+      id: "reading",
+      title: "Reading skills",
+      subtitle: "Skim, scan, paraphrase · T/F/NG · headings · word limits",
+      source: "Reading slides",
+      color: "gold",
+      activities: [
+        {
+          id: "read-facts",
+          kind: "mcq",
+          title: "The Reading test",
+          intro: "How the test works. Answer from memory.",
+          items: [
+            { q: "How long is the Reading test?", options: ["40 minutes", "60 minutes", "90 minutes", "2 hours"], answer: 1, explain: "60 minutes for 3 passages and 40 questions." },
+            { q: "How many questions are there?", options: ["30", "36", "40", "50"], answer: 2, explain: "40 questions, 1 mark each." },
+            { q: "Do you get extra time to copy answers to the answer sheet?", options: ["Yes, 10 minutes", "Yes, 5 minutes", "No"], answer: 2, explain: "No extra time in Reading. Write answers on the sheet as you go." },
+            { q: "Do wrong answers lose marks?", options: ["Yes, half a mark", "Yes, one mark", "No, so never leave a blank"], answer: 2, explain: "There is no penalty. If you don't know, guess." },
+            { q: "Does spelling matter?", options: ["Yes, a misspelt answer is wrong", "No, only meaning counts", "Only for names"], answer: 0, explain: "A misspelt answer is marked wrong. Copy carefully from the text." },
+            { q: "About 30 / 40 correct is roughly band…", options: ["5.5", "6", "7", "8"], answer: 2, explain: "Academic Reading, approximately: 23/40 ≈ band 6, 30/40 ≈ band 7, 35/40 ≈ band 8." },
+            { q: "Which passage is usually the hardest?", options: ["Passage 1", "Passage 2", "Passage 3", "They are the same"], answer: 2, explain: "Each passage is harder than the last. Save the most time for Passage 3." },
+            { q: "A good time plan for the three passages is…", options: ["20 · 20 · 20 minutes", "17 · 20 · 23 minutes", "25 · 20 · 15 minutes", "10 · 20 · 30 minutes"], answer: 1, explain: "Passage 1 · 17 min, Passage 2 · 20 min, Passage 3 · 23 min. Stuck for 2 minutes? Guess and move on." }
+          ]
+        },
+        {
+          id: "read-skimscan",
+          kind: "sort",
+          title: "Skim or scan?",
+          intro: "Skim = read fast for the main idea. Scan = hunt for one detail. Drag each task into the right box.",
+          rounds: [
+            {
+              prompt: "Which skill do you need?",
+              buckets: ["Skim", "Scan"],
+              items: [
+                ["Decide what the whole passage is about", "Skim"],
+                ["Choose a heading for a paragraph", "Skim"],
+                ["Read the first sentence of each paragraph", "Skim"],
+                ["Get the main idea in 2–3 minutes", "Skim"],
+                ["Find the year the library opened", "Scan"],
+                ["Find an architect's name", "Scan"],
+                ["Look for numbers and capital letters", "Scan"],
+                ["Find how many books the library holds", "Scan"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "read-paraphrase",
+          kind: "match",
+          title: "Spot the paraphrase",
+          intro: "Questions almost never copy the text's words. Match each word in the text to its paraphrase in the question.",
+          rounds: [
+            {
+              prompt: "From the slides",
+              left: "In the text", right: "In the question",
+              pairs: [
+                ["a large number of", "many"],
+                ["decline", "fall"],
+                ["worldwide", "global"],
+                ["children", "young people"]
+              ]
+            },
+            {
+              prompt: "More paraphrases",
+              left: "In the text", right: "In the question",
+              pairs: [
+                ["rose sharply", "increased dramatically"],
+                ["elderly people", "senior citizens"],
+                ["not cheap", "expensive"],
+                ["began", "started"],
+                ["at the moment", "currently"],
+                ["the majority of", "most"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "read-tfng",
+          kind: "mcq",
+          title: "True, False or Not Given?",
+          intro: "TRUE: the text says the same thing. FALSE: it says the opposite. NOT GIVEN: it doesn't say.",
+          items: [
+            { text: "The Hillside Library opened in 1962 with 3,000 books. In 1998, architect Mai Tran added a glass reading room. Today it holds over 80,000 books.", q: "The library opened in the 1960s.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 0, explain: "1962 is in the 1960s." },
+            { text: "The Hillside Library opened in 1962 with 3,000 books. In 1998, architect Mai Tran added a glass reading room. Today it holds over 80,000 books.", q: "It started with 30,000 books.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 1, explain: "It started with 3,000, so the statement contradicts the text." },
+            { text: "The Hillside Library opened in 1962 with 3,000 books. In 1998, architect Mai Tran added a glass reading room. Today it holds over 80,000 books.", q: "It was popular when it opened.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 2, explain: "The text says nothing about how popular it was." },
+            { text: "Most visitors are students.", q: "All visitors are students.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 1, explain: "“Most” is not “all”, so this is a clear contradiction." },
+            { text: "Bees help pollinate about a third of the food crops we eat.", q: "Bees are important for some of our food.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 0, explain: "“About a third of the food crops” = some of our food. Same meaning, different words." },
+            { text: "In many countries, bee numbers have fallen in recent decades.", q: "Bee numbers have risen in many countries.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 1, explain: "Fallen is the opposite of risen." },
+            { text: "Scientists point to pesticides, disease and habitat loss.", q: "Pesticides are the main cause of the problem.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 2, explain: "Pesticides are one of three causes. The text never says which is the main one. Don't use your own knowledge." },
+            { text: "Riders unlock a bike with an app, cycle across town and leave it at any station.", q: "Riders need a smartphone app to unlock a bike.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 0, explain: "“Unlock a bike with an app” matches." },
+            { text: "Riders unlock a bike with an app, cycle across town and leave it at any station.", q: "Riders must return the bike to the station where they took it.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 1, explain: "They can leave it at any station, so this contradicts the text." },
+            { text: "The schemes cut traffic and help people stay fit.", q: "Bike-sharing is cheaper than taking the bus.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: 2, explain: "Prices are never mentioned." }
+          ]
+        },
+        {
+          id: "read-headings",
+          kind: "mcq",
+          title: "Choose the heading",
+          intro: "Read the whole paragraph, then pick the heading for its main idea, not one small detail.",
+          items: [
+            { text: "Many cities now offer bike-sharing schemes. Riders unlock a bike with an app, cycle across town and leave it at any station. The schemes cut traffic and help people stay fit.", q: "Best heading?", options: ["The history of the bicycle", "A new way to get around cities", "Why traffic is getting worse"], answer: 1, explain: "History is never mentioned. Traffic is one detail, and the text says it falls." },
+            { text: "Bees help pollinate about a third of the food crops we eat. In many countries, bee numbers have fallen in recent decades. Scientists point to pesticides, disease and habitat loss.", q: "Best heading?", options: ["How bees make honey", "Why bees are in decline", "Types of food crops"], answer: 1, explain: "The paragraph moves from the topic (bees) to the problem (numbers falling) to the causes. Crops are only a detail; honey is never mentioned." },
+            { text: "Night markets have become a big attraction for tourists. Visitors can try street food, buy cheap clothes and listen to live music. Some markets now stay open until 2 a.m. at weekends.", q: "Best heading?", options: ["The dangers of street food", "Why night markets attract visitors", "Shopping for clothes online"], answer: 1, explain: "Food, clothes and music are all reasons visitors come. “Street food” is one detail, and danger is never mentioned." },
+            { text: "Working from home has clear benefits. Employees save time and money on travel. However, many say they feel lonely and find it hard to stop working in the evening.", q: "Best heading?", options: ["The cost of travel to work", "The good and bad sides of working from home", "How to find a new job"], answer: 1, explain: "The paragraph gives benefits, then problems (“However”). Travel costs are one detail." },
+            { text: "Learning a second language changes the brain. Studies show that bilingual children are often better at focusing and switching between tasks. Some researchers believe it may even delay memory loss in old age.", q: "Best heading?", options: ["Benefits of speaking two languages", "Memory problems in old age", "The best age to start school"], answer: 0, explain: "Every sentence is about what bilingualism does for the brain. Memory loss is a detail in the last sentence." }
+          ]
+        },
+        {
+          id: "read-wordlimit",
+          kind: "mcq",
+          title: "Check the word limit",
+          intro: "Read the limit first, every time. Copy words exactly from the text.",
+          items: [
+            { text: "In 1998, architect Mai Tran added a glass reading room.", q: "NO MORE THAN TWO WORDS · In 1998, Mai Tran added a ___.", options: ["glass reading room", "reading room", "glass room"], answer: 1, explain: "“Glass reading room” is three words, over the limit. “Glass room” isn't in the text." },
+            { text: "The Hillside Library opened in 1962 with 3,000 books.", q: "ONE WORD AND/OR A NUMBER · The library opened with ___ books.", options: ["3,000", "three thousand books", "about 3,000"], answer: 0, explain: "Just the number. “Three thousand books” repeats the word after the gap, and “about” isn't in the text." },
+            { text: "Riders unlock a bike with an app, cycle across town and leave it at any station.", q: "NO MORE THAN TWO WORDS · Riders can leave the bike at ___.", options: ["any station", "a station near home", "the station"], answer: 0, explain: "“Any station” is two words copied from the text. The other answers change the meaning." },
+            { text: "Scientists point to pesticides, disease and habitat loss.", q: "ONE WORD ONLY · Pesticides, disease and the loss of ___ harm bees.", options: ["habitat", "habitats loss", "their habitat"], answer: 0, explain: "One word, copied exactly. The sentence must still be grammatical: the loss of habitat." },
+            { text: "The museum is open from 9 a.m. to 5 p.m., but closes at noon on Sundays.", q: "NO MORE THAN TWO WORDS · On Sundays the museum closes at ___.", options: ["noon", "12 o'clock midday", "noon on Sundays"], answer: 0, explain: "“Noon” is in the text and within the limit. Don't repeat words that are already in the question." }
+          ]
+        },
+        {
+          id: "read-steps",
+          kind: "order",
+          title: "Step by step",
+          intro: "Put each method's steps in order.",
+          rounds: [
+            { prompt: "How to skim", slots: ["1", "2", "3"], items: ["Read the title and any headings", "Read the first sentence of each paragraph", "Note one key word per paragraph"] },
+            { prompt: "How to scan", slots: ["1", "2", "3"], items: ["Decide: a name, a number or a date?", "Let your eyes jump down the text", "Found it? Read that sentence carefully"] },
+            { prompt: "Matching headings", slots: ["1", "2", "3"], items: ["Read the paragraph first", "Choose the main idea, not one detail", "Cross out the heading you used"] },
+            { prompt: "Completion questions", slots: ["1", "2", "3", "4"], items: ["Read the word limit", "Predict the word type: noun, verb, number?", "Copy the words exactly from the text", "Check spelling and grammar"] }
           ]
         }
       ]

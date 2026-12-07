@@ -216,7 +216,9 @@
         h("button", { class: "action judge", type: "button", onclick: function () { go("judge"); } },
           h("span", { class: "action-title" }, "Speaking judge"), judgeSub),
         h("a", { class: "action exam", href: (CFG.siteUrl || "") + "exam/week-4/" },
-          h("span", { class: "action-title" }, "Week 4 exam"), h("span", { class: "action-sub" }, "Homework test: -ed sounds and listening. 34 questions, 30 minutes."))),
+          h("span", { class: "action-title" }, "Week 4 exam"), h("span", { class: "action-sub" }, "Homework test: -ed sounds and listening. 34 questions, 30 minutes.")),
+        h("a", { class: "action reading", href: (CFG.siteUrl || "") + "reading/" },
+          h("span", { class: "action-title" }, "Reading tests"), h("span", { class: "action-sub" }, "Three IELTS passages: headings, True/False/Not Given, multiple choice and more. 40 questions."))),
       h("div", { class: "section-head" }, h("h2", null, "Lessons"), h("span", { class: "note" }, UNITS.length + " lessons · " + acts + " activities")),
       h("div", { class: "units" }, UNITS.map(function (u, i) {
         var auto = u.activities.filter(isAuto), got = 0;
@@ -390,7 +392,8 @@
       if (idx < 0) idx = "123456".indexOf(e.key);
       if (idx >= 0 && idx < opts.length) { e.preventDefault(); choose(idx); }
     });
-    return h("div", { class: "card" }, h("p", { class: "q-text" }, blankify(it.q)), h("div", { class: "options" }, opts), fb, nextRow);
+    return h("div", { class: "card" }, it.text ? h("blockquote", { class: "extract" }, it.text) : null,
+      h("p", { class: "q-text" }, blankify(it.q)), h("div", { class: "options" }, opts), fb, nextRow);
   }
 
   // ---- fill in the blank
