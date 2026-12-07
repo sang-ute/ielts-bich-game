@@ -30,6 +30,21 @@ Each homework exam is its own page under `site/exam/`, written in Times New Roma
   The listening clips in `audio/` (MP3, made with the open-source Kokoro voices) play at most twice. Questions, answers and explanations
   are at the top of `exam.js`. The final score goes to the class sheet when `scriptUrl` is set.
 
+Every exam submission also saves each answer, so it can be checked later:
+
+- **Students** get a **View your work** button on the results page, and the start page lists
+  their past attempts. Each attempt has a private link (`?work=<id>`) that shows every answer,
+  the correct answer, and the teacher's marks and comments once they are added.
+- **Teacher:** open `exam/week-4/?teacher` and enter the teacher key, which is in cell B1 of the
+  sheet's **Settings** tab (or the `TEACHER_KEY` script property, which takes priority). The page lists the
+  submissions. Open one to mark each answer ✓ or ✗ (it starts from the automatic mark), add comments
+  and a note, then **Save marks**.
+- In the sheet, the *Scores* tab gets the work ID, a one-line answer summary, the marked score and
+  the note. The *Exam answers* tab has one row per question, with the teacher's mark and comment.
+
+To add a new weekly exam, copy `site/exam/week-4/` and change `EXAM_ID`, `LESSON` and the questions.
+Saving answers and marking work the same way for every exam.
+
 ## The class script: scores and AI judge
 
 The public site talks to one Google Apps Script ([`apps-script/Code.gs`](apps-script/Code.gs)),
@@ -37,7 +52,8 @@ attached to the class sheet **IELTS Practice Quest scores** in the IELTS_Bich Dr
 
 1. **Scores.** Students type their first name once. Every finished activity, quick check and AI check
    adds a row to the sheet. The *By student* and *By activity* tabs summarise them.
-   Only names and scores are saved: no answers, recordings or transcripts.
+   Game activities save only names and scores. Weekly exams also save the typed answers, so the
+   teacher can mark them. Recordings and transcripts are never saved.
 2. **AI judge.** When the script has an Anthropic API key, the speaking and writing tasks get a band
    estimate, fixes and a stronger version of the answer. The key stays in the script's private
    settings; the website never sees it. The script builds the judging prompt itself, so the
@@ -58,6 +74,7 @@ Without a key, the site falls back to the quick check (structure, length and key
    | `MODEL` | Optional. Default `claude-opus-5-5`. `claude-haiku-5-5` costs far less. |
    | `DAILY_LIMIT` | Optional. AI checks per day for the whole class. Default 300. |
    | `DEVICE_LIMIT` | Optional. AI checks per device every 6 hours. Default 40. |
+   | `TEACHER_KEY` | Optional. Key for the exam marking page. Without it, the script uses cell B1 of the *Settings* tab. |
 
 4. **Deploy > New deployment**, choose **Web app**, set *Execute as: Me* and *Who has access: Anyone*, then **Deploy**.
 5. Allow access when Google asks. Because the script is your own and unverified, Google shows a warning; choose **Advanced > Go to project**.

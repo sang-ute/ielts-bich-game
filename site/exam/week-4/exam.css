@@ -113,3 +113,12 @@ h3 { font-size: 1.1rem; margin: 1.5rem 0 0.4rem; }
 .script { white-space: pre-line; background: var(--desk); padding: 0.8rem 1rem; border: 1px solid var(--line); }
 details { margin: 0.6rem 0; }
 summary { cursor: pointer; font-weight: 700; }
+
+/* View your work and marking */
+.comment { margin-top: 0.3rem; padding: 0.35rem 0.6rem; background: #fff8e1; border-left: 3px solid #f9ab00; }
+.mark-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.4rem; }
+.mark-row .comment-in { flex: 1; min-width: 12rem; }
+.note-in { width: 100%; font: inherit; padding: 0.5rem; border: 1px solid var(--ink); border-radius: 2px; }
+table.list { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+table.list th, table.list td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); }
+table.list th { border-bottom: 2px solid var(--ink); }

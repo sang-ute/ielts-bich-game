@@ -19,14 +19,22 @@
  */
 var SHEET_ID = '1DS9xtgoTyWbpBoDlGuspjkznYp9-Oq0DoR1v8tGbAcQ'; // IELTS Practice Quest scores
 var SHEET_NAME = 'Scores';
-var HEADERS = ['Time', 'Student', 'Lesson', 'Activity', 'Type', 'Score', 'Total', 'Percent', 'Details', 'Device ID'];
+var HEADERS = ['Time', 'Student', 'Lesson', 'Activity', 'Type', 'Score', 'Total', 'Percent', 'Details', 'Device ID', 'Work ID', 'Answers', 'Marked score', 'Teacher note'];
+// Exams also save one row per question here, so the teacher can mark each answer.
+var WORK_SHEET = 'Exam answers';
+var WORK_HEADERS = ['Time', 'Work ID', 'Student', 'Exam', 'Q', 'Section', 'Question', 'Student answer', 'Correct answer', 'Auto', 'Teacher mark', 'Comment'];
+var COL = { workId: 11, answers: 12, marked: 13, note: 14 }; // 1-based columns in Scores
+// The teacher key for marking: script property TEACHER_KEY, or cell B1 of a "Settings" tab.
 var API_URL = 'https://api.anthropic.com/v1/messages';
 var DEFAULT_MODEL = 'claude-opus-5-5';
 // Models that accept server-side refusal fallback with fallbacks: "default".
 var FALLBACK_MODELS = ['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5'];
 
 // ------------------------------------------------------------------ entry points
-function doGet() {
+function doGet(e) {
+  var q = (e && e.parameter) || {};
+  if (q.action === 'work') return getWork_(q.id);
+  if (q.action === 'list') return listWork_(q.key, q.exam);
   var p = PropertiesService.getScriptProperties();
   return json_({ ok: true, ai: !!p.getProperty('ANTHROPIC_API_KEY'), needsCode: !!p.getProperty('CLASS_CODE') });
 }
@@ -39,6 +47,7 @@ function doPost(e) {
     return json_({ ok: false, error: 'bad_request' });
   }
   if (data.action === 'judge') return judge_(data);
+  if (data.action === 'mark') return saveMarks_(data);
   return saveScore_(data);
 }
 
@@ -51,6 +60,9 @@ function saveScore_(data) {
     if (!name) return json_({ ok: false, error: 'missing name' });
     var score = num_(data.score);
     var total = num_(data.total);
+    var workId = /^[a-z0-9]{12,32}$/.test(String(data.workId || '')) ? String(data.workId) : '';
+    var work = workId && Array.isArray(data.work) ? data.work.slice(0, 200) : [];
+    var when = new Date();
     sheet_().appendRow([
       new Date(),
       name,
@@ -61,9 +73,132 @@ function saveScore_(data) {
       total,
       total > 0 ? score / total : '',
       clean_(data.details, 300),
-      clean_(data.pid, 16)
+      clean_(data.pid, 16),
+      workId,
+      work.length ? clean_(answersText_(work), 5000) : '',
+      '',
+      ''
     ]);
+    if (work.length) {
+      var exam = clean_(data.exam, 40);
+      workSheet_().getRange(workSheet_().getLastRow() + 1, 1, work.length, WORK_HEADERS.length).setValues(work.map(function (w) {
+        return [when, workId, name, exam, num_(w.n), clean_(w.sec, 4), clean_(w.q, 300), clean_(w.given, 120), clean_(w.right, 120), w.ok ? '✓' : '✗', '', ''];
+      }));
+    }
     return json_({ ok: true });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (ignored) {}
+  }
+}
+
+// "1✓ 2✗ (wrote: /t/) 3✓ …": readable at a glance in the Scores tab.
+function answersText_(work) {
+  return work.map(function (w) {
+    return num_(w.n) + (w.ok ? '✓' : '✗' + (String(w.given || '').trim() ? ' (wrote: ' + String(w.given).slice(0, 40) + ')' : ' (blank)'));
+  }).join('  ');
+}
+
+// ------------------------------------------------------------------ view and mark work
+function workSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
+  var sh = ss.getSheetByName(WORK_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(WORK_SHEET);
+    sh.appendRow(WORK_HEADERS);
+    sh.setFrozenRows(1);
+    var marks = sh.getRange('K2:K');
+    marks.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['✓', '✗'], true).setAllowInvalid(true).build());
+  }
+  return sh;
+}
+
+function teacherKey_() {
+  var k = PropertiesService.getScriptProperties().getProperty('TEACHER_KEY');
+  if (k) return k;
+  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
+  var st = ss.getSheetByName('Settings');
+  return st ? String(st.getRange('B1').getValue() || '') : '';
+}
+
+function isTeacher_(key) {
+  var k = teacherKey_();
+  return !!k && String(key || '') === k;
+}
+
+function readWork_(workId) {
+  var sh = workSheet_(), last = sh.getLastRow();
+  if (last < 2) return [];
+  var rows = sh.getRange(2, 1, last - 1, WORK_HEADERS.length).getValues(), out = [];
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i][1] !== workId) continue;
+    out.push({ row: i + 2, n: rows[i][4], sec: rows[i][5], q: rows[i][6], given: rows[i][7], right: rows[i][8], auto: rows[i][9] === '✓', mark: rows[i][10], comment: rows[i][11] });
+  }
+  return out;
+}
+
+function scoreRow_(workId) {
+  var sh = sheet_(), last = sh.getLastRow();
+  if (last < 2) return null;
+  var ids = sh.getRange(2, COL.workId, last - 1, 1).getValues();
+  for (var i = ids.length - 1; i >= 0; i--) if (ids[i][0] === workId) return i + 2;
+  return null;
+}
+
+function summary_(v) {
+  return { workId: v[COL.workId - 1], time: v[0] instanceof Date ? v[0].toISOString() : String(v[0]), student: v[1], lesson: v[2], score: v[5], total: v[6], details: v[8], marked: v[COL.marked - 1], note: v[COL.note - 1] };
+}
+
+// A student's own work: anyone with the private work ID can read it.
+function getWork_(workId) {
+  workId = String(workId || '');
+  if (!/^[a-z0-9]{12,32}$/.test(workId)) return json_({ ok: false, error: 'bad_id' });
+  var row = scoreRow_(workId);
+  if (!row) return json_({ ok: false, error: 'not_found' });
+  var items = readWork_(workId).map(function (w) { delete w.row; return w; });
+  return json_({ ok: true, summary: summary_(sheet_().getRange(row, 1, 1, HEADERS.length).getValues()[0]), items: items });
+}
+
+// Teacher only: every exam submission, newest first.
+function listWork_(key, exam) {
+  if (!isTeacher_(key)) return json_({ ok: false, error: 'bad_key' });
+  var sh = sheet_(), last = sh.getLastRow(), out = [];
+  if (last >= 2) {
+    var rows = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+    for (var i = rows.length - 1; i >= 0; i--) {
+      if (!rows[i][COL.workId - 1]) continue;
+      out.push(summary_(rows[i]));
+    }
+  }
+  return json_({ ok: true, items: out });
+}
+
+// Teacher only: save a mark (✓ / ✗ / blank = keep the auto mark) and comment per question.
+function saveMarks_(data) {
+  if (!isTeacher_(data.key)) return json_({ ok: false, error: 'bad_key' });
+  var workId = String(data.workId || '');
+  if (!/^[a-z0-9]{12,32}$/.test(workId)) return json_({ ok: false, error: 'bad_id' });
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var items = readWork_(workId);
+    if (!items.length) return json_({ ok: false, error: 'not_found' });
+    var byN = {};
+    (Array.isArray(data.marks) ? data.marks : []).forEach(function (m) { byN[num_(m.n)] = m; });
+    var sh = workSheet_(), got = 0;
+    items.forEach(function (w) {
+      var m = byN[w.n];
+      if (m) {
+        w.mark = m.mark === 'ok' ? '✓' : m.mark === 'bad' ? '✗' : '';
+        w.comment = clean_(m.comment, 300);
+        sh.getRange(w.row, 11, 1, 2).setValues([[w.mark, w.comment]]);
+      }
+      if (w.mark ? w.mark === '✓' : w.auto) got++;
+    });
+    var srow = scoreRow_(workId);
+    if (srow) sheet_().getRange(srow, COL.marked, 1, 2).setValues([[got + ' / ' + items.length, clean_(data.note, 500)]]);
+    return json_({ ok: true, marked: got, total: items.length });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
@@ -85,6 +220,8 @@ function sheet_() {
   if (sh.getLastRow() === 0) {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < HEADERS.length) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]); // add the newer columns to an older sheet
   }
   return sh;
 }
