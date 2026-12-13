@@ -215,6 +215,8 @@
           h("span", { class: "action-title" }, "Mixed challenge"), h("span", { class: "action-sub" }, "10 random questions from every lesson. A quick warm-up for class.")),
         h("button", { class: "action judge", type: "button", onclick: function () { go("judge"); } },
           h("span", { class: "action-title" }, "Speaking judge"), judgeSub),
+        h("a", { class: "action exam", href: (CFG.siteUrl || "") + "exam/week-5/" },
+          h("span", { class: "action-title" }, "Week 5 exam"), h("span", { class: "action-sub" }, "Homework test: A memorable trip. Travel words, past tenses and a short story. 36 questions, 35 minutes.")),
         h("a", { class: "action exam", href: (CFG.siteUrl || "") + "exam/week-4/" },
           h("span", { class: "action-title" }, "Week 4 exam"), h("span", { class: "action-sub" }, "Homework test: -ed sounds and listening. 34 questions, 30 minutes.")),
         h("a", { class: "action reading", href: (CFG.siteUrl || "") + "reading/" },

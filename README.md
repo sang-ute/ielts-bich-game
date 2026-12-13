@@ -60,6 +60,10 @@ Every exam submission also saves each answer, so it can be checked later:
 - In the sheet, the *Scores* tab gets the work ID, a one-line answer summary, the marked score and
   the note. The *Exam answers* tab has one row per question, with the teacher's mark and comment.
 
+- **Week 5** (`site/exam/week-5/`): "A memorable trip" (7 Dec), 36 questions, 35 minutes.
+  Travel words, past simple vs past continuous, a short reading story (True/False/Not Given and one-word answers)
+  and -ed sounds. No audio. https://sang-ute.github.io/ielts-bich-game/exam/week-5/
+
 To add a new weekly exam, copy `site/exam/week-4/` and change `EXAM_ID`, `LESSON` and the questions.
 The work and marking pages are shared (`site/exam/work.js`, styles in `site/exam/exam.css`), so saving answers
 and marking work the same way on every page.

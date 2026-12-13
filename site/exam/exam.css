@@ -122,3 +122,10 @@ summary { cursor: pointer; font-weight: 700; }
 table.list { width: 100%; border-collapse: collapse; margin: 1rem 0; }
 table.list th, table.list td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); }
 table.list th { border-bottom: 2px solid var(--ink); }
+
+/* Word box and reading passage (Week 5 onwards) */
+.bank { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; border: 1px solid var(--ink); padding: 0.6rem 0.8rem; margin: 0.5rem 0 1rem; }
+.bank span { padding: 0 0.4rem; border: 1px dashed var(--muted); }
+.passage { border: 1px solid var(--line); background: #fcfbf8; padding: 1rem 1.25rem; margin: 0.5rem 0 1.25rem; }
+.passage h4 { margin: 0 0 0.5rem; text-align: center; font-size: 1.1rem; }
+.passage p { margin: 0 0 0.7rem; text-align: justify; }
