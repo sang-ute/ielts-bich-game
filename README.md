@@ -30,7 +30,7 @@ matching headings, matching information, True/False/Not Given, Yes/No/Not Given,
 sentence and summary completion with word limits, and short answers.
 https://sang-ute.github.io/ielts-bich-game/reading/
 
-- Passage and questions sit side by side; on a phone, tabs switch between them.
+- Passage on the left, questions on the right, each scrolling on its own, like the computer IELTS test. The results page, *View your work* and the teacher's marking page use the same layout. On a phone, tabs switch between them.
 - Every answer, the timer and past scores are saved in the browser, so a student can close the page and carry on.
 - Completion answers over the word limit are marked wrong, as in the real test, and a live word count warns first.
 - Results show the score, a rough band, and an explanation for every question with the line from the passage.

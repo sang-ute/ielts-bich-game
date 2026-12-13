@@ -197,6 +197,18 @@
     }).join("");
   }
 
+  // Narrow screens: two tabs switch between the passage and the questions.
+  function wireTabs() {
+    var rd = root.querySelector(".rd");
+    root.querySelectorAll(".tab").forEach(function (b) {
+      b.addEventListener("click", function () {
+        rd.setAttribute("data-view", b.getAttribute("data-view"));
+        root.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
+        window.scrollTo(0, 0);
+      });
+    });
+  }
+
   function renderDoing(t) {
     var s = st(t.id);
     root.classList.add("wide");
@@ -210,14 +222,7 @@
     html += '<div class="submit-row"><button class="btn" type="button" id="submit">Submit answers</button><span id="submit-msg"></span></div></section></div>';
     root.innerHTML = html;
 
-    var rd = root.querySelector(".rd");
-    root.querySelectorAll(".tab").forEach(function (b) {
-      b.addEventListener("click", function () {
-        rd.setAttribute("data-view", b.getAttribute("data-view"));
-        root.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
-        window.scrollTo(0, 0);
-      });
-    });
+    wireTabs();
     function q(id) { return t.all[+id.slice(1) - 1]; }
     root.querySelectorAll(".opt").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -307,7 +312,7 @@
 
   function renderResults(t) {
     stopTimer();
-    root.classList.remove("wide");
+    root.classList.add("wide");
     var s = st(t.id), d = s.done, r = tally(t, s), i = TESTS.indexOf(t), next = TESTS[i + 1];
     var sent = d.sent === "ok" ? "✓ Sent to your teacher." : d.sent === "fail" ? "Couldn't send. Show this page to your teacher." : "";
     var html = '<p><a href="' + esc(location.pathname) + '">&larr; All reading tests</a></p>' +
@@ -318,7 +323,9 @@
       t.groups.map(function (g, gi) { return '<div>' + esc(TYPE_NAME[g.type]) + '<b>' + r.by[gi].got + ' / ' + r.by[gi].of + '</b></div>'; }).join("") +
       '</div><p class="send" id="send">' + sent + '</p>' +
       (SCRIPT_URL ? '<p class="send">Your teacher can mark each answer. Open <b>View your work</b> later to see the marks and comments.</p>' : "") +
-      '<p class="sub">The band is a rough guide: it imagines you scored like this on all 40 questions.</p>';
+      '<p class="sub">The band is a rough guide: it imagines you scored like this on all 40 questions.</p>' +
+      '<div class="tabs" role="tablist"><button type="button" class="tab" data-view="p" aria-selected="false">Passage</button><button type="button" class="tab" data-view="q" aria-selected="true">Answers</button></div>' +
+      '<div class="rd" data-view="q"><section class="passage" aria-label="Passage">' + passageHtml(t) + '</section><section class="questions" aria-label="Answers">';
     t.groups.forEach(function (g) {
       html += '<h2>Questions ' + g.from + '–' + g.to + ': ' + esc(TYPE_NAME[g.type]) + '</h2>';
       g.qs.forEach(function (q) {
@@ -329,11 +336,11 @@
           '<div class="why">' + esc(q.why) + '</div></div>';
       });
     });
-    html += '<details><summary>Read the passage again</summary>' + passageHtml(t) + '</details>' +
-      '<div class="submit-row">' + (d.workId && SCRIPT_URL ? linkBtn(workUrl(d.workId), "View your work") : "") +
+    html += '<div class="submit-row">' + (d.workId && SCRIPT_URL ? linkBtn(workUrl(d.workId), "View your work") : "") +
       '<button class="btn ghost" type="button" id="again">Try again</button>' +
-      (next ? linkBtn(testUrl(next.id), "Next: " + next.title, true) : linkBtn(location.pathname, "All reading tests", true)) + '</div>';
+      (next ? linkBtn(testUrl(next.id), "Next: " + next.title, true) : linkBtn(location.pathname, "All reading tests", true)) + '</div></section></div>';
     root.innerHTML = html;
+    wireTabs();
     document.getElementById("again").addEventListener("click", function () {
       R.tests[t.id] = { answers: {}, attempt: (s.attempt || 1) + 1, history: s.history };
       save();
@@ -344,7 +351,12 @@
 
   /* ---------- Route ---------- */
   var params = new URLSearchParams(location.search);
-  if (window.ExamWork && window.ExamWork.route({ root: root, timerEl: timerEl, scriptUrl: SCRIPT_URL })) { /* work or marking page */ }
+  // The work and marking pages show the passage beside the answers. Submissions store the lesson as "Reading: <title>".
+  function passageFor(sm) {
+    var t = TESTS.filter(function (x) { return "Reading: " + x.title === sm.lesson; })[0];
+    return t ? passageHtml(t) : "";
+  }
+  if (window.ExamWork && window.ExamWork.route({ root: root, timerEl: timerEl, scriptUrl: SCRIPT_URL, passage: passageFor })) { /* work or marking page */ }
   else if (params.get("test") && findTest(params.get("test"))) renderTest(findTest(params.get("test")));
   else renderMenu();
 

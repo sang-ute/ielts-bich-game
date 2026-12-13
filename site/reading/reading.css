@@ -10,17 +10,21 @@
 .test-card .status { margin: 0.2rem 0; font-weight: 700; }
 @media (max-width: 600px) { .test-card { flex-direction: column; align-items: flex-start; } }
 
-/* Passage and questions side by side, each scrolling on its own */
-.rd { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-.rd .passage, .rd .questions { max-height: calc(100vh - 7.5rem); overflow-y: auto; padding-right: 0.75rem; }
+/* Passage on the left, questions (or answers when marking) on the right, each scrolling on its own,
+   like the computer-delivered IELTS test. Used by the test, the results, View your work and marking. */
+.rd { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--line); }
+.rd .passage { border-right: 2px solid var(--line); padding-right: 1.5rem; }
+.rd .questions { padding-left: 1.5rem; }
+.rd .passage, .rd .questions { max-height: calc(100vh - 6rem); overflow-y: auto; padding-top: 1rem; position: sticky; top: 3.2rem; }
+.rd .questions { padding-right: 0.5rem; }
 .p-title { margin-top: 0; }
 .para { margin: 0 0 1rem; }
 .pl { display: inline-block; min-width: 1.6rem; margin-right: 0.35rem; color: var(--accent); }
 .questions h3:first-child { margin-top: 0; }
 .tabs { display: none; }
-@media (max-width: 900px) {
-  .rd { grid-template-columns: 1fr; }
-  .rd .passage, .rd .questions { max-height: none; overflow: visible; padding: 0; }
+@media (max-width: 720px) {
+  .rd { grid-template-columns: 1fr; border-top: 0; }
+  .rd .passage, .rd .questions { max-height: none; overflow: visible; padding: 0; position: static; border: 0; }
   .rd[data-view="p"] .questions, .rd[data-view="q"] .passage { display: none; }
   .tabs { display: flex; gap: 0.4rem; position: sticky; top: 2.6rem; z-index: 4; background: var(--paper); padding: 0.4rem 0 0.6rem; }
   .tab { flex: 1; border: 1px solid var(--accent); background: #fff; color: var(--accent); padding: 0.35rem; font-weight: 700; border-radius: 3px; cursor: pointer; }
