@@ -291,6 +291,13 @@
     var total = cfg.steps.reduce(function (s, x) { return s + x.points; }, 0);
     var st = { i: 0, score: 0, wrong: [] };
     var meta = h("div", { class: "play-meta" }), fill = h("i"), stage = h("div");
+    // A running clock while the student plays; the time spent goes to the teacher's sheet.
+    var t0 = Date.now(), used = 0, clockEl = h("span", { class: "clock", role: "timer", "aria-label": "Time spent" });
+    function elapsed() { return used || Math.round((Date.now() - t0) / 1000); }
+    function paintClock() { clockEl.textContent = "⏱ " + fmtTime(elapsed()); }
+    var clockTick = setInterval(paintClock, 1000);
+    disposers.push(function () { clearInterval(clockTick); });
+    paintClock();
     var bar = h("div", { class: "bar", role: "progressbar", "aria-label": "Progress", "aria-valuemin": "0", "aria-valuemax": String(cfg.steps.length) }, fill);
     var wrap = h("div", { style: cfg.unit ? unitVars(cfg.unit) : null },
       backBtn(cfg.back, cfg.backLabel),
@@ -298,7 +305,7 @@
       stage);
     shell(wrap);
     function paint() {
-      meta.replaceChildren(h("span", null, "Step " + Math.min(st.i + 1, cfg.steps.length) + " of " + cfg.steps.length), h("span", null, "Score " + st.score + " / " + total));
+      meta.replaceChildren(h("span", null, "Step " + Math.min(st.i + 1, cfg.steps.length) + " of " + cfg.steps.length), clockEl, h("span", null, "Score " + st.score + " / " + total));
       fill.style.width = (st.i / cfg.steps.length) * 100 + "%";
       bar.setAttribute("aria-valuenow", String(st.i));
     }
@@ -315,7 +322,10 @@
     }
     function finish() {
       fill.style.width = "100%";
-      meta.replaceChildren(h("span", null, "Finished"), h("span", null, "Score " + st.score + " / " + total));
+      clearInterval(clockTick);
+      used = Math.max(1, Math.round((Date.now() - t0) / 1000));
+      paintClock();
+      meta.replaceChildren(h("span", null, "Finished"), clockEl, h("span", null, "Score " + st.score + " / " + total));
       if (cfg.unit) wrap.setAttribute("style", unitVars(cfg.unit)); else wrap.removeAttribute("style");
       var ratio = total ? st.score / total : 0, gained = st.score * 10;
       var prev = S.best[cfg.saveId], isBest = !prev || st.score / total > prev.score / prev.total;
@@ -326,9 +336,10 @@
         h("p", { class: "eyebrow" }, isBest && prev ? "New best score" : "Your score"),
         h("div", { class: "score-big" }, String(st.score), h("small", null, " / " + total)),
         starEl(starsFor(ratio)),
+        h("p", { class: "time-used" }, "Time: " + fmtTime(used)),
         h("p", { class: "hand big" }, cheer(ratio)),
         h("p", null, msg + " +" + gained + " XP."),
-        sendStatus({ lesson: cfg.unit ? cfg.unit.title : "Mixed", activity: cfg.title, type: cfg.type || "", score: st.score, total: total, details: st.wrong.length ? st.wrong.length + " to review" : "all correct" }),
+        sendStatus({ lesson: cfg.unit ? cfg.unit.title : "Mixed", activity: cfg.title, type: cfg.type || "", score: st.score, total: total, seconds: used, details: (st.wrong.length ? st.wrong.length + " to review" : "all correct") + " · " + fmtTime(used) }),
         st.wrong.length ? h("div", { class: "review" }, h("h3", null, "Review"), st.wrong.map(function (w) {
           return h("div", { class: "review-item" }, h("div", null, w.q), h("div", null, "You: " + w.your + " · ", h("span", { class: "right" }, w.right)));
         })) : null,
@@ -695,6 +706,8 @@
     var t = TASK[id];
     if (!t) return renderHome();
     var u = TASK_UNIT[id], a = TASK_ACT[id], isWrite = t.kind === "write";
+    var opened = Date.now();
+    function spent() { return Math.max(1, Math.round((Date.now() - opened) / 1000)); }
     var method = METHODS[t.method];
     var out = h("div", { class: "verdict-host", "aria-live": "polite" });
     var targets = targetChips(t);
@@ -807,7 +820,7 @@
       out.replaceChildren(h("div", { class: "card thinking" }, h("span", { class: "spinner", "aria-hidden": "true" }), "The judge is reading your answer. This can take up to a minute."));
       askJudge(t, text, ctl.signal).then(function (res) {
         var band = renderVerdict(t, text, res, out);
-        var st = sendStatus({ lesson: u.title, activity: t.title, type: TAGS[t.kind] + " AI", score: band == null ? 0 : band, total: 9,
+        var st = sendStatus({ lesson: u.title, activity: t.title, type: TAGS[t.kind] + " AI", score: band == null ? 0 : band, total: 9, seconds: spent(),
           details: "AI band " + (band == null ? "?" : band.toFixed(1)) + ", " + wordsOf(text).length + " words" });
         if (st) out.append(st);
       }, function (e) {
@@ -837,7 +850,7 @@
     function showQuick(text) {
       var view = quickView(t, text);
       out.replaceChildren(view);
-      var st = sendStatus({ lesson: u.title, activity: t.title, type: TAGS[t.kind], score: view.qcGood, total: view.qcTotal, details: wordsOf(text).length + " words, quick check" });
+      var st = sendStatus({ lesson: u.title, activity: t.title, type: TAGS[t.kind], score: view.qcGood, total: view.qcTotal, seconds: spent(), details: wordsOf(text).length + " words, quick check" });
       if (st) out.append(st);
       addXP(5);
     }

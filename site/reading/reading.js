@@ -300,7 +300,7 @@
         var a = s.answers[q.id];
         return { n: q.n, sec: q.type, q: labelText(q), given: answered(q, a) ? shown(q, a) : "", right: rightText(q), ok: isRight(q, a) };
       }),
-      score: r.got, total: r.of,
+      score: r.got, total: r.of, seconds: Math.round(d.used / 1000),
       details: t.groups.map(function (g, i) { return TYPE_NAME[g.type] + " " + r.by[i].got + "/" + r.by[i].of; }).join(" · ") +
         " · " + mmss(d.used) + (d.timeUp ? " (time up)" : "") + " · attempt " + s.attempt
     });

@@ -397,7 +397,7 @@
       work: ALL.map(function (q) {
         return { n: q.n, sec: q.sec, q: labelText(q), given: answered(q) ? String(shown(q, S.answers[q.id])) : "", right: rightText(q), ok: isRight(q) };
       }),
-      score: t.got, total: t.of,
+      score: t.got, total: t.of, seconds: Math.round(d.used / 1000),
       details: "A " + t.by.A.got + "/" + t.by.A.of + " · B " + t.by.B.got + "/" + t.by.B.of + " · C " + t.by.C.got + "/" + t.by.C.of +
         " · " + mmss(d.used) + (d.timeUp ? " (time up)" : "") + " · attempt " + S.attempt
     });

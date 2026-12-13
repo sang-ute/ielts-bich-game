@@ -171,6 +171,8 @@ h3 { font-size: 19px; font-weight: 800; }
 
 /* ---------- play ---------- */
 .play-head { display: grid; gap: 10px; padding-block: 6px 16px; }
+.play-meta .clock { color: var(--ink); }
+.time-used { margin: 4px 0 0; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
 .play-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bar { height: 12px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .bar > i { display: block; height: 100%; width: 0; background: var(--u, var(--brand)); border-radius: 99px; transition: width 0.3s ease; }

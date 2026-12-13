@@ -19,11 +19,11 @@
  */
 var SHEET_ID = '1DS9xtgoTyWbpBoDlGuspjkznYp9-Oq0DoR1v8tGbAcQ'; // IELTS Practice Quest scores
 var SHEET_NAME = 'Scores';
-var HEADERS = ['Time', 'Student', 'Lesson', 'Activity', 'Type', 'Score', 'Total', 'Percent', 'Details', 'Device ID', 'Work ID', 'Answers', 'Marked score', 'Teacher note'];
+var HEADERS = ['Time', 'Student', 'Lesson', 'Activity', 'Type', 'Score', 'Total', 'Percent', 'Details', 'Device ID', 'Work ID', 'Answers', 'Marked score', 'Teacher note', 'Time spent'];
 // Exams also save one row per question here, so the teacher can mark each answer.
 var WORK_SHEET = 'Exam answers';
 var WORK_HEADERS = ['Time', 'Work ID', 'Student', 'Exam', 'Q', 'Section', 'Question', 'Student answer', 'Correct answer', 'Auto', 'Teacher mark', 'Comment'];
-var COL = { workId: 11, answers: 12, marked: 13, note: 14 }; // 1-based columns in Scores
+var COL = { workId: 11, answers: 12, marked: 13, note: 14, time: 15 }; // 1-based columns in Scores
 // The teacher key for marking: script property TEACHER_KEY, or cell B1 of a "Settings" tab.
 var API_URL = 'https://api.anthropic.com/v1/messages';
 var DEFAULT_MODEL = 'claude-opus-5-5';
@@ -77,8 +77,12 @@ function saveScore_(data) {
       workId,
       work.length ? clean_(answersText_(work), 5000) : '',
       '',
-      ''
+      '',
+      seconds_(data.seconds)
     ]);
+    // Time spent as a duration, so the By student tab can add it up.
+    var sh = sheet_();
+    sh.getRange(sh.getLastRow(), COL.time).setNumberFormat('[h]:mm:ss');
     if (work.length) {
       var exam = clean_(data.exam, 40);
       workSheet_().getRange(workSheet_().getLastRow() + 1, 1, work.length, WORK_HEADERS.length).setValues(work.map(function (w) {
@@ -91,6 +95,13 @@ function saveScore_(data) {
   } finally {
     try { lock.releaseLock(); } catch (ignored) {}
   }
+}
+
+// Seconds from the page → a sheet duration (days). Blank when the page didn't send a time.
+function seconds_(v) {
+  var s = Number(v);
+  if (!isFinite(s) || s <= 0) return '';
+  return Math.min(s, 6 * 3600) / 86400;
 }
 
 // "1✓ 2✗ (wrote: /t/) 3✓ …": readable at a glance in the Scores tab.
