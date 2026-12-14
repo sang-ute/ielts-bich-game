@@ -46,7 +46,12 @@
           callback: function (r) { try { sessionStorage.setItem(STORE, r.credential); } catch (e) { /* ignore */ } onDone(); }
         });
         el.innerHTML = "";
-        id.renderButton(el, { theme: "outline", size: "large", text: "signin_with", shape: "pill" });
+        // Google's button frame is a light page: give its box the same scheme so the browser doesn't paint
+        // a white square behind it on our dark theme, and use Google's dark button there.
+        var dark = /dark/.test(getComputedStyle(document.documentElement).colorScheme || "");
+        el.style.colorScheme = "light";
+        el.style.display = "inline-block";
+        id.renderButton(el, { theme: dark ? "filled_black" : "outline", size: "large", text: "signin_with", shape: "pill" });
         id.prompt();
       }).catch(function () { el.innerHTML = '<p class="warn">Couldn\'t load Google sign-in. Check your connection and reload.</p>'; });
     },
