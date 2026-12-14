@@ -8,6 +8,16 @@
   var SCRIPT_URL = CFG.scriptUrl || "";
   var BASE = CFG.siteUrl || "../";
   var Auth = window.TeacherAuth;
+  // If the sign-in script didn't run (a blocker, or a stale cached copy), fetch it once more, fresh.
+  function retryAuth(src, done) {
+    if (window.TeacherAuth) return done(true);
+    var s = document.createElement("script");
+    s.src = src + "?retry=" + Date.now();
+    s.onload = function () { done(!!window.TeacherAuth); };
+    s.onerror = function () { done(false); };
+    document.head.appendChild(s);
+  }
+  var AUTH_BLOCKED = '<p class="warn">Couldn\'t load the sign-in script (teacher-signin.js). If you use an ad or privacy blocker, allow this site, then reload.</p>';
 
   // kind: "game" (scores only), "exam" / "reading" (every answer saved, can be marked), "fun" (nothing sent)
   var SITES = [
@@ -78,7 +88,13 @@
       });
     });
     var g = document.getElementById("g-signin");
-    if (g) { if (Auth) Auth.signIn(g, load); else g.innerHTML = '<p class="warn">Sign-in script missing (../exam/auth.js).</p>'; }
+    if (g) {
+      if (Auth) Auth.signIn(g, load);
+      else {
+        g.innerHTML = '<p>Loading Google sign-in…</p>';
+        retryAuth(new URL("../exam/teacher-signin.js", location.href).href, function (ok) { if (ok) { Auth = window.TeacherAuth; render(null); } else g.innerHTML = AUTH_BLOCKED; });
+      }
+    }
     var r = document.getElementById("refresh"); if (r) r.addEventListener("click", load);
     var fg = document.getElementById("forget");
     if (fg) fg.addEventListener("click", function () { Auth.signOut(); render(null); });

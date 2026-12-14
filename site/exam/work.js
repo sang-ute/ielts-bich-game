@@ -1,6 +1,6 @@
 /* Shared pages for every exam and reading test:
  *   ?work=<id>            a student's own submission, with the teacher's marks and comments
- *   ?teacher              the teacher's list of all submissions (needs the teacher's Google sign-in, see auth.js)
+ *   ?teacher              the teacher's list of all submissions (needs the teacher's Google sign-in, see teacher-signin.js)
  *   ?teacher&mark=<id>    mark one submission answer by answer
  * Use: ExamWork.route({ root, timerEl, scriptUrl, passage }) returns true when it drew one of these pages. */
 (function () {
@@ -65,12 +65,30 @@
   /* ---------- Marking (teacher) ---------- */
   function markTitle() { var t = document.querySelector(".bar .title"); if (!/Marking/.test(t.textContent)) t.textContent += " · Marking"; }
   var Auth = window.TeacherAuth;
+  // teacher-signin.js sits next to this file, wherever the page that loads it is.
+  var HERE = (document.currentScript && document.currentScript.src) ||
+    ((document.querySelector('script[src*="exam/work.js"], script[src^="../work.js"]') || {}).src) || new URL("../exam/work.js", location.href).href;
+  // If the sign-in script didn't run (a blocker, or a stale cached copy), fetch it once more, fresh.
+  function retryAuth(src, done) {
+    if (window.TeacherAuth) return done(true);
+    var s = document.createElement("script");
+    s.src = src + "?retry=" + Date.now();
+    s.onload = function () { done(!!window.TeacherAuth); };
+    s.onerror = function () { done(false); };
+    document.head.appendChild(s);
+  }
+  var AUTH_BLOCKED = '<p class="warn">Couldn\'t load the sign-in script (teacher-signin.js). If you use an ad or privacy blocker, allow this site, then reload.</p>';
   // Shows the Google sign-in button; then runs again(). Returns true when the page must wait for sign-in.
   function needSignIn(msg, again) {
     if (Auth && Auth.token()) return false;
     root.innerHTML = '<h1>Marking</h1>' + (msg ? '<p class="warn">' + esc(msg) + '</p>' : "") +
       '<p>Sign in with the teacher\'s Google account to mark work.</p><div id="g-signin"></div>';
-    if (!Auth) { document.getElementById("g-signin").innerHTML = '<p class="warn">Sign-in script missing (../exam/auth.js).</p>'; return true; }
+    if (!Auth) {
+      var el = document.getElementById("g-signin");
+      el.innerHTML = '<p>Loading Google sign-in…</p>';
+      retryAuth(new URL("teacher-signin.js", HERE).href, function (ok) { if (ok) { Auth = window.TeacherAuth; again(); } else el.innerHTML = AUTH_BLOCKED; });
+      return true;
+    }
     Auth.signIn(document.getElementById("g-signin"), again);
     return true;
   }
