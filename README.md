@@ -22,6 +22,20 @@ It has seven lessons and 44 activities:
 - Public site: https://sang-ute.github.io/ielts-bich-game/
 - Class version on claude.ai: https://claude.ai/artifact/WfkyKywkapCviNqJuL7cLR (opens for people the owner shares it with)
 
+## Teacher dashboard
+
+https://sang-ute.github.io/ielts-bich-game/dashboard/ lists every homework page with **Open**, **Copy link**
+(to send to a student) and **Mark** buttons. With the teacher key saved in the browser it also shows the latest
+exam and reading submissions: score, time spent, and whether they are marked. Add a new page to the `SITES`
+list at the top of `site/dashboard/dashboard.js`. The page isn't linked from the student site.
+
+## Build your hometown (just for fun)
+
+`site/hometown/` is a game from the Hometown lesson, not an exam: seven mini-games (opposites memory,
+a 60-second speed round, collocations, talking about change, a sentence builder, spot the mistake, and a
+speaking corner with Part 1/2/3 timers). Each win builds a place in a little town picture. Stars are kept in
+the browser only; the page doesn't load `config.js`, so nothing is sent to the score sheet.
+
 ## Reading tests
 
 `site/reading/` has three IELTS Academic-style passages that get harder (17, 20 and 23 minutes,

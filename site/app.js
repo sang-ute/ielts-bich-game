@@ -219,6 +219,8 @@
           h("span", { class: "action-title" }, "Week 5 exam"), h("span", { class: "action-sub" }, "Homework test: A memorable trip. Travel words, past tenses and a short story. 36 questions, 35 minutes.")),
         h("a", { class: "action exam", href: (CFG.siteUrl || "") + "exam/week-4/" },
           h("span", { class: "action-title" }, "Week 4 exam"), h("span", { class: "action-sub" }, "Homework test: -ed sounds and listening. 34 questions, 30 minutes.")),
+        h("a", { class: "action hometown", href: (CFG.siteUrl || "") + "hometown/" },
+          h("span", { class: "action-title" }, "Build your hometown"), h("span", { class: "action-sub" }, "Just for fun: 7 mini-games from the Hometown lesson. Not marked.")),
         h("a", { class: "action reading", href: (CFG.siteUrl || "") + "reading/" },
           h("span", { class: "action-title" }, "Reading tests"), h("span", { class: "action-sub" }, "Three IELTS passages: headings, True/False/Not Given, multiple choice and more. 40 questions."))),
       h("div", { class: "section-head" }, h("h2", null, "Lessons"), h("span", { class: "note" }, UNITS.length + " lessons · " + acts + " activities")),

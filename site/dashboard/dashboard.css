@@ -1,0 +1,22 @@
+/* Teacher dashboard, on top of ../app.css */
+.db-sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 30px; }
+.db-site { background: var(--surface); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); border-top: 6px solid var(--u); display: flex; flex-direction: column; gap: 6px; }
+.db-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.db-head h2 { margin: 0; font-size: 20px; }
+.db-kind { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: var(--surface-2); color: var(--muted); }
+.db-kind.exam, .db-kind.reading { background: var(--good-bg); color: var(--good); }
+.db-sub { color: var(--muted); margin: 0; flex: 1; }
+.db-count { margin: 4px 0 0; }
+.db-count b { color: var(--bad); }
+.db-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.db-actions a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.db-latest { margin-bottom: 40px; }
+.db-key { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.db-key input { font: inherit; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+.db-table { overflow-x: auto; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+.db-table table { width: 100%; border-collapse: collapse; }
+.db-table th, .db-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.db-table th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.db-todo { color: var(--bad); font-weight: 800; }
+.db-total { color: var(--muted); }
+.linkish { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }

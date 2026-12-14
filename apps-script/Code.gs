@@ -158,7 +158,8 @@ function scoreRow_(workId) {
 }
 
 function summary_(v) {
-  return { workId: v[COL.workId - 1], time: v[0] instanceof Date ? v[0].toISOString() : String(v[0]), student: v[1], lesson: v[2], score: v[5], total: v[6], details: v[8], marked: v[COL.marked - 1], note: v[COL.note - 1] };
+  return { workId: v[COL.workId - 1], time: v[0] instanceof Date ? v[0].toISOString() : String(v[0]), student: v[1], lesson: v[2], score: v[5], total: v[6], details: v[8], marked: v[COL.marked - 1], note: v[COL.note - 1],
+    seconds: typeof v[COL.time - 1] === 'number' ? Math.round(v[COL.time - 1] * 86400) : '' };
 }
 
 // A student's own work: anyone with the private work ID can read it.

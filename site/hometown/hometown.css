@@ -1,0 +1,71 @@
+/* Build your hometown: extra pieces on top of ../app.css */
+.ht-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ht-top .back { text-decoration: none; }
+.ht-title { margin: 6px 0 0; }
+.ht-info { color: var(--muted); font-weight: 700; margin: 10px 0; }
+.ht-said { min-height: 1.6em; margin: 14px 0 0; font-weight: 700; }
+.ht-hint { color: var(--muted); margin: 0 0 10px; }
+.ht-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
+.ht-big { font-size: clamp(22px, 3vw, 28px); }
+.ht-low { background: var(--bad-bg); color: var(--bad); }
+.linkish { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+
+/* Town picture */
+.ht-town { padding: 12px 16px 6px; }
+.ht-town svg { display: block; width: 100%; height: auto; }
+.ht-progress { text-align: center; font-weight: 800; margin: 12px 0 22px; }
+.f-ground { fill: color-mix(in srgb, var(--mint) 30%, var(--surface)); }
+.t-label { font: 700 12px var(--font-body); fill: var(--muted); }
+.built .f-mint { fill: var(--mint); } .built .f-coral { fill: var(--coral); } .built .f-sun { fill: var(--sun); }
+.built .f-sky { fill: var(--sky); } .built .f-gold { fill: var(--gold); } .built .f-grape { fill: var(--grape); }
+.built .f-brand { fill: var(--brand); } .built .f-water { fill: color-mix(in srgb, var(--sky) 55%, var(--surface)); }
+.built .f-wall { fill: color-mix(in srgb, var(--sun) 35%, var(--surface)); } .built .f-trunk { fill: #9a6b43; }
+.built .f-door { fill: var(--ink); } .built .f-window, .built .f-window rect { fill: #fff6c9; }
+.built .s-white { stroke: #fff; stroke-width: 3; fill: none; } .built .s-brand { stroke: var(--brand); stroke-width: 5; fill: none; }
+.built g { animation: rise 0.6s ease-out both; transform-box: fill-box; transform-origin: bottom; }
+@keyframes rise { from { transform: scaleY(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.ghost * { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 4; }
+
+/* Game list */
+.ht-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.ht-game { position: relative; display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 16px 18px; border-radius: var(--radius); border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; }
+.ht-game:hover { border-color: var(--brand); transform: translateY(-2px); }
+.ht-game.has { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); }
+.ht-num { position: absolute; top: 12px; right: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-weight: 800; font-size: 14px; }
+.ht-gt { font-weight: 900; font-size: 18px; padding-right: 30px; }
+.ht-gs { color: var(--muted); font-size: 15px; }
+.ht-gp { font-size: 14px; font-weight: 700; margin-top: 4px; }
+.ht-gp b { color: var(--gold); letter-spacing: 1px; }
+.ht-reset { text-align: center; margin-bottom: 30px; }
+
+/* Finish card */
+.ht-done { text-align: center; }
+.ht-stars { font-size: 44px; color: var(--gold); letter-spacing: 6px; margin: 0 0 6px; }
+.ht-done .ht-row { justify-content: center; }
+
+/* Memory */
+.ht-memory { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 640px; margin: 0 auto; }
+@media (max-width: 520px) { .ht-memory { grid-template-columns: repeat(3, 1fr); } }
+.mem { aspect-ratio: 4 / 3; border-radius: 16px; border: 0; background: var(--brand); color: var(--on-brand); font: 800 18px var(--font-body); cursor: pointer; box-shadow: var(--shadow); transition: transform 0.2s; }
+.mem.up { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2px var(--brand); transform: rotateY(180deg) scaleX(-1); }
+.mem.match { background: var(--good-bg); color: var(--good); box-shadow: inset 0 0 0 2px var(--good); }
+
+/* Chips: collocations, sentence builder, spot the mistake */
+.chip.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 18%, var(--surface)); }
+.chip.match { border-color: var(--good); background: var(--good-bg); color: var(--good); }
+.chip.bad { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.chip[disabled] { cursor: default; }
+.shake { animation: shake 0.35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.ht-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ht-col { display: grid; gap: 10px; align-content: start; }
+.ht-line { display: flex; flex-wrap: wrap; gap: 8px; min-height: 58px; padding: 10px; border-radius: 16px; border: 2px dashed var(--line); margin-bottom: 14px; }
+.ht-line.ok { border-style: solid; border-color: var(--good); background: var(--good-bg); }
+.ht-bank { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Speaking */
+.ht-speak ul { margin: 0 0 10px; }
+.ht-clock { display: inline-block; font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; padding: 2px 16px; border-radius: 14px; background: var(--surface-2); margin: 6px 0 12px; }
+.ht-checks { display: grid; gap: 6px; }
+.ht-check { display: flex; gap: 8px; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .built g, .shake, .mem { animation: none; transition: none; } }
