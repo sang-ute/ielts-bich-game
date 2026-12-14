@@ -22,10 +22,23 @@ It has seven lessons and 44 activities:
 - Public site: https://sang-ute.github.io/ielts-bich-game/
 - Class version on claude.ai: https://claude.ai/artifact/WfkyKywkapCviNqJuL7cLR (opens for people the owner shares it with)
 
+## Teacher sign-in
+
+The dashboard and the marking pages (`?teacher`) use **Sign in with Google**. The page gets a signed
+Google ID token and sends it with every teacher request; the class script checks the token with Google
+(right app, not expired, verified email) and only answers when the email is the teacher's. The email is
+kept in the score sheet's *Settings* tab (B2), not in this public repo. Students' own `?work=` links don't
+need sign-in.
+
+To set it up once: in [Google Cloud Console](https://console.cloud.google.com/apis/credentials) create an
+**OAuth client ID** of type *Web application* with authorised JavaScript origin
+`https://sang-ute.github.io` (add `http://localhost:8765` to test locally). Put the client ID in
+`site/config.js` as `googleClientId` and in cell B3 of the *Settings* tab. A client ID is public by design.
+
 ## Teacher dashboard
 
 https://sang-ute.github.io/ielts-bich-game/dashboard/ lists every homework page with **Open**, **Copy link**
-(to send to a student) and **Mark** buttons. With the teacher key saved in the browser it also shows the latest
+(to send to a student) and **Mark** buttons. After the teacher signs in with Google (see *Teacher sign-in*) it also shows the latest
 exam and reading submissions: score, time spent, and whether they are marked. Add a new page to the `SITES`
 list at the top of `site/dashboard/dashboard.js`. The page isn't linked from the student site.
 
@@ -67,8 +80,7 @@ Every exam submission also saves each answer, so it can be checked later:
 - **Students** get a **View your work** button on the results page, and the start page lists
   their past attempts. Each attempt has a private link (`?work=<id>`) that shows every answer,
   the correct answer, and the teacher's marks and comments once they are added.
-- **Teacher:** open `exam/week-4/?teacher` (or `reading/?teacher`; both list every exam and reading test) and enter the teacher key, which is in cell B1 of the
-  sheet's **Settings** tab (or the `TEACHER_KEY` script property, which takes priority). The page lists the
+- **Teacher:** open `exam/week-4/?teacher` (or `reading/?teacher`; both list every exam and reading test) and sign in with the teacher's Google account (see *Teacher sign-in* below). The page lists the
   submissions. Open one to mark each answer ✓ or ✗ (it starts from the automatic mark), add comments
   and a note, then **Save marks**.
 - In the sheet, the *Scores* tab gets the work ID, a one-line answer summary, the marked score and
@@ -111,7 +123,8 @@ Without a key, the site falls back to the quick check (structure, length and key
    | `MODEL` | Optional. Default `claude-opus-5-5`. `claude-haiku-5-5` costs far less. |
    | `DAILY_LIMIT` | Optional. AI checks per day for the whole class. Default 300. |
    | `DEVICE_LIMIT` | Optional. AI checks per device every 6 hours. Default 40. |
-   | `TEACHER_KEY` | Optional. Key for the exam marking page. Without it, the script uses cell B1 of the *Settings* tab. |
+   | `TEACHER_EMAIL` | Optional. The only Google account allowed on the teacher pages. Without it, the script uses cell B2 of the *Settings* tab. |
+   | `GOOGLE_CLIENT_ID` | Optional. The OAuth client ID (below). Without it, the script uses cell B3 of the *Settings* tab. |
 
 4. **Deploy > New deployment**, choose **Web app**, set *Execute as: Me* and *Who has access: Anyone*, then **Deploy**.
 5. Allow access when Google asks. Because the script is your own and unverified, Google shows a warning; choose **Advanced > Go to project**.

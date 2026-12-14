@@ -1,5 +1,5 @@
 /* Teacher dashboard: every homework page in one place, with links to open, copy and mark,
- * plus the latest submissions when the teacher key is saved in this browser.
+ * plus the latest submissions after the teacher signs in with Google (checked by the class script).
  * Add a new homework page by adding one entry to SITES. */
 (function () {
   "use strict";
@@ -7,7 +7,7 @@
   var CFG = window.QUEST_CONFIG || {};
   var SCRIPT_URL = CFG.scriptUrl || "";
   var BASE = CFG.siteUrl || "../";
-  var KEY_STORE = "ielts-teacher-key";
+  var Auth = window.TeacherAuth;
 
   // kind: "game" (scores only), "exam" / "reading" (every answer saved, can be marked), "fun" (nothing sent)
   var SITES = [
@@ -22,7 +22,7 @@
   var app = document.getElementById("app");
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function url(p) { return BASE + p; }
-  function key() { try { return localStorage.getItem(KEY_STORE) || ""; } catch (e) { return ""; } }
+  function signedIn() { return !!(Auth && Auth.token()); }
   function dur(s) { s = Number(s) || 0; if (!s) return ""; var m = Math.floor(s / 60); return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : m + " min " + ("0" + (s % 60)).slice(-2) + " s"; }
   function when(t) { var d = new Date(t); return isNaN(d) ? esc(t) : d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }); }
   function siteOf(x) {
@@ -48,10 +48,10 @@
         '</div></article>';
     }).join("") + '</div>';
 
-    html += '<div class="db-latest"><div class="section-head"><h2>Latest submissions</h2>' + (key() ? '<button class="linkish" type="button" id="refresh">Refresh</button>' : "") + '</div>';
+    html += '<div class="db-latest"><div class="section-head"><h2>Latest submissions</h2>' + (signedIn() ? '<button class="linkish" type="button" id="refresh">Refresh</button>' : "") + '</div>';
     if (!SCRIPT_URL) html += '<p class="lede">Score saving is off (no scriptUrl in config.js).</p>';
-    else if (!key()) html += '<form class="db-key" id="key-form"><label for="tkey">Teacher key</label><input id="tkey" type="password" autocomplete="off" required><button class="btn small primary" type="submit">Show</button></form>' +
-      '<p class="lede">The same key as the marking page. It stays in this browser only.</p>';
+    else if (!signedIn()) html += (msg ? '<p class="warn">' + esc(msg) + '</p>' : "") +
+      '<p class="lede">Sign in with the teacher\'s Google account to see what your students sent.</p><div id="g-signin"></div>';
     else if (msg) html += '<p class="lede">' + esc(msg) + '</p>';
     else if (!items) html += '<p class="lede">Loading…</p>';
     else if (!items.length) html += '<p class="lede">Nothing yet.</p>';
@@ -65,7 +65,7 @@
         }).join("") + '</tbody></table></div>';
       var total = items.reduce(function (t, x) { return t + (Number(x.seconds) || 0); }, 0);
       html += '<p class="db-total">Time on marked homework so far: <b>' + (dur(total) || "–") + '</b>. Game activities are timed too; see the <i>By student</i> tab in the score sheet for everything.</p>' +
-        '<p><button class="linkish" type="button" id="forget">Forget the key on this device</button></p>';
+        '<p class="db-total">Signed in as ' + esc(Auth.email()) + ' · <button class="linkish" type="button" id="forget">Sign out</button></p>';
     }
     html += '</div>';
     app.innerHTML = html;
@@ -77,22 +77,18 @@
         if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); else done(false);
       });
     });
-    var f = document.getElementById("key-form");
-    if (f) f.addEventListener("submit", function (e) {
-      e.preventDefault();
-      try { localStorage.setItem(KEY_STORE, document.getElementById("tkey").value.trim()); } catch (err) { /* ignore */ }
-      load();
-    });
+    var g = document.getElementById("g-signin");
+    if (g) { if (Auth) Auth.signIn(g, load); else g.innerHTML = '<p class="warn">Sign-in script missing (../exam/auth.js).</p>'; }
     var r = document.getElementById("refresh"); if (r) r.addEventListener("click", load);
     var fg = document.getElementById("forget");
-    if (fg) fg.addEventListener("click", function () { try { localStorage.removeItem(KEY_STORE); } catch (e) { /* ignore */ } render(null); });
+    if (fg) fg.addEventListener("click", function () { Auth.signOut(); render(null); });
   }
 
   function load() {
-    if (!SCRIPT_URL || !key()) return render(null);
+    if (!SCRIPT_URL || !signedIn()) return render(null);
     render(null);
-    fetch(SCRIPT_URL + "?action=list&key=" + encodeURIComponent(key())).then(function (r) { return r.json(); }).then(function (res) {
-      if (!res.ok && res.error === "bad_key") { try { localStorage.removeItem(KEY_STORE); } catch (e) { /* ignore */ } return render(null); }
+    Auth.post(SCRIPT_URL, { action: "list" }).then(function (res) {
+      if (!res.ok && !signedIn()) return render(null, Auth.message(res.error));
       if (!res.ok) return render(null, "Couldn't load submissions. Try Refresh in a minute.");
       render(res.items);
     }).catch(function () { render(null, "Couldn't load submissions. Check your connection and press Refresh."); });

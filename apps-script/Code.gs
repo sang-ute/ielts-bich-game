@@ -24,7 +24,8 @@ var HEADERS = ['Time', 'Student', 'Lesson', 'Activity', 'Type', 'Score', 'Total'
 var WORK_SHEET = 'Exam answers';
 var WORK_HEADERS = ['Time', 'Work ID', 'Student', 'Exam', 'Q', 'Section', 'Question', 'Student answer', 'Correct answer', 'Auto', 'Teacher mark', 'Comment'];
 var COL = { workId: 11, answers: 12, marked: 13, note: 14, time: 15 }; // 1-based columns in Scores
-// The teacher key for marking: script property TEACHER_KEY, or cell B1 of a "Settings" tab.
+// Teacher pages (marking, dashboard) need a Google sign-in. The script accepts only the teacher's account:
+// script properties TEACHER_EMAIL and GOOGLE_CLIENT_ID, or cells B2 and B3 of the "Settings" tab.
 var API_URL = 'https://api.anthropic.com/v1/messages';
 var DEFAULT_MODEL = 'claude-opus-5-5';
 // Models that accept server-side refusal fallback with fallbacks: "default".
@@ -34,7 +35,7 @@ var FALLBACK_MODELS = ['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-5'
 function doGet(e) {
   var q = (e && e.parameter) || {};
   if (q.action === 'work') return getWork_(q.id);
-  if (q.action === 'list') return listWork_(q.key, q.exam);
+  if (q.action === 'list') return json_({ ok: false, error: 'sign_in' }); // teacher requests are POST + Google token now
   var p = PropertiesService.getScriptProperties();
   return json_({ ok: true, ai: !!p.getProperty('ANTHROPIC_API_KEY'), needsCode: !!p.getProperty('CLASS_CODE') });
 }
@@ -48,6 +49,7 @@ function doPost(e) {
   }
   if (data.action === 'judge') return judge_(data);
   if (data.action === 'mark') return saveMarks_(data);
+  if (data.action === 'list') return listWork_(data);
   return saveScore_(data);
 }
 
@@ -125,17 +127,35 @@ function workSheet_() {
   return sh;
 }
 
-function teacherKey_() {
-  var k = PropertiesService.getScriptProperties().getProperty('TEACHER_KEY');
-  if (k) return k;
+function setting_(prop, cell) {
+  var v = PropertiesService.getScriptProperties().getProperty(prop);
+  if (v) return String(v).trim();
   var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
   var st = ss.getSheetByName('Settings');
-  return st ? String(st.getRange('B1').getValue() || '') : '';
+  return st ? String(st.getRange(cell).getValue() || '').trim() : '';
 }
 
-function isTeacher_(key) {
-  var k = teacherKey_();
-  return !!k && String(key || '') === k;
+// Checks a Google ID token from "Sign in with Google". Returns null for the teacher, else an error code:
+// sign_in (missing, expired or not from our sign-in button), not_teacher (another account), not_configured.
+function teacherError_(token) {
+  token = String(token || '');
+  if (!token || token.length > 4096) return 'sign_in';
+  var email = setting_('TEACHER_EMAIL', 'B2').toLowerCase(), clientId = setting_('GOOGLE_CLIENT_ID', 'B3');
+  if (!email || !clientId) return 'not_configured';
+  var cache = CacheService.getScriptCache();
+  var ck = 'tok_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token)).slice(0, 43);
+  var hit = cache.get(ck);
+  if (hit) return hit === email ? null : 'not_teacher';
+  var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token), { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return 'sign_in';
+  var t;
+  try { t = JSON.parse(res.getContentText()); } catch (err) { return 'sign_in'; }
+  var left = Number(t.exp) - Math.floor(Date.now() / 1000);
+  if (t.aud !== clientId || (t.iss !== 'accounts.google.com' && t.iss !== 'https://accounts.google.com') ||
+      String(t.email_verified) !== 'true' || !(left > 0)) return 'sign_in';
+  var who = String(t.email || '').toLowerCase();
+  cache.put(ck, who, Math.max(1, Math.min(600, left)));
+  return who === email ? null : 'not_teacher';
 }
 
 function readWork_(workId) {
@@ -173,8 +193,9 @@ function getWork_(workId) {
 }
 
 // Teacher only: every exam submission, newest first.
-function listWork_(key, exam) {
-  if (!isTeacher_(key)) return json_({ ok: false, error: 'bad_key' });
+function listWork_(data) {
+  var no = teacherError_(data.token);
+  if (no) return json_({ ok: false, error: no });
   var sh = sheet_(), last = sh.getLastRow(), out = [];
   if (last >= 2) {
     var rows = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
@@ -188,7 +209,8 @@ function listWork_(key, exam) {
 
 // Teacher only: save a mark (✓ / ✗ / blank = keep the auto mark) and comment per question.
 function saveMarks_(data) {
-  if (!isTeacher_(data.key)) return json_({ ok: false, error: 'bad_key' });
+  var no = teacherError_(data.token);
+  if (no) return json_({ ok: false, error: no });
   var workId = String(data.workId || '');
   if (!/^[a-z0-9]{12,32}$/.test(workId)) return json_({ ok: false, error: 'bad_id' });
   var lock = LockService.getScriptLock();

@@ -1,11 +1,10 @@
 /* Shared pages for every exam and reading test:
  *   ?work=<id>            a student's own submission, with the teacher's marks and comments
- *   ?teacher              the teacher's list of all submissions (needs the teacher key)
+ *   ?teacher              the teacher's list of all submissions (needs the teacher's Google sign-in, see auth.js)
  *   ?teacher&mark=<id>    mark one submission answer by answer
  * Use: ExamWork.route({ root, timerEl, scriptUrl, passage }) returns true when it drew one of these pages. */
 (function () {
   "use strict";
-  var TEACHER_KEY_STORE = "ielts-teacher-key";
   var root, timerEl, SCRIPT_URL, passageFor;
 
   function esc(s) {
@@ -65,28 +64,33 @@
 
   /* ---------- Marking (teacher) ---------- */
   function markTitle() { var t = document.querySelector(".bar .title"); if (!/Marking/.test(t.textContent)) t.textContent += " · Marking"; }
-  function teacherKey() { try { return localStorage.getItem(TEACHER_KEY_STORE) || ""; } catch (e) { return ""; } }
+  var Auth = window.TeacherAuth;
+  // Shows the Google sign-in button; then runs again(). Returns true when the page must wait for sign-in.
+  function needSignIn(msg, again) {
+    if (Auth && Auth.token()) return false;
+    root.innerHTML = '<h1>Marking</h1>' + (msg ? '<p class="warn">' + esc(msg) + '</p>' : "") +
+      '<p>Sign in with the teacher\'s Google account to mark work.</p><div id="g-signin"></div>';
+    if (!Auth) { document.getElementById("g-signin").innerHTML = '<p class="warn">Sign-in script missing (../exam/auth.js).</p>'; return true; }
+    Auth.signIn(document.getElementById("g-signin"), again);
+    return true;
+  }
+  function signedInLine() {
+    return '<p class="sub">Signed in as ' + esc(Auth.email()) + ' · <a href="#" id="signout">Sign out</a></p>';
+  }
+  function wireSignOut(again) {
+    var a = document.getElementById("signout");
+    if (a) a.addEventListener("click", function (e) { e.preventDefault(); Auth.signOut(); again(); });
+  }
 
   function renderTeacher(msg, filter) {
     timerEl.hidden = true;
     markTitle();
-    var key = teacherKey();
     if (!SCRIPT_URL) { root.innerHTML = '<h1>Marking</h1><p>Turn on the class script first (scriptUrl in config.js).</p>'; return; }
-    if (!key) {
-      root.innerHTML = '<h1>Marking</h1>' + (msg ? '<p class="warn">' + esc(msg) + '</p>' : "") +
-        '<form class="field" id="key-form"><label for="tkey">Teacher key</label><input id="tkey" type="password" autocomplete="off" required>' +
-        '<button class="btn" type="submit">Open</button></form><p class="sub">The key is in the score sheet\'s Settings tab (cell B1). It stays in this browser.</p>';
-      document.getElementById("key-form").addEventListener("submit", function (e) {
-        e.preventDefault();
-        try { localStorage.setItem(TEACHER_KEY_STORE, document.getElementById("tkey").value.trim()); } catch (err) { /* ignore */ }
-        renderTeacher();
-      });
-      return;
-    }
+    if (needSignIn(msg, function () { renderTeacher("", filter); })) return;
     root.innerHTML = '<h1>Marking</h1><p class="sub">Loading submissions…</p>';
-    getJson(SCRIPT_URL + "?action=list&key=" + encodeURIComponent(key)).then(function (res) {
+    Auth.post(SCRIPT_URL, { action: "list" }).then(function (res) {
       if (!res.ok) {
-        if (res.error === "bad_key") { try { localStorage.removeItem(TEACHER_KEY_STORE); } catch (e) { /* ignore */ } return renderTeacher("That key didn't work."); }
+        if (!Auth.token()) return renderTeacher(Auth.message(res.error), filter);
         throw new Error(res.error);
       }
       var all = res.items, lessons = [];
@@ -103,19 +107,18 @@
           return '<tr><td>' + esc(x.student) + '</td><td>' + esc(x.lesson) + '</td><td>' + esc(new Date(x.time).toLocaleString()) + '</td><td>' + esc(x.score) + ' / ' + esc(x.total) + '</td><td>' + (x.marked ? esc(x.marked) : '<span class="warn">not yet</span>') + '</td>' +
             '<td><a href="' + esc(location.pathname + "?teacher&mark=" + x.workId) + '">' + (x.marked ? "Review" : "Mark") + '</a></td></tr>';
         }).join("") + '</tbody></table>';
-      html += '<p class="sub"><a href="#" id="forget">Forget the key on this device</a></p>';
-      root.innerHTML = html;
+      root.innerHTML = signedInLine() + html;
       var sel = document.getElementById("lesson-filter");
       if (sel) sel.addEventListener("change", function () { renderTeacher("", sel.value); });
-      document.getElementById("forget").addEventListener("click", function (e) { e.preventDefault(); try { localStorage.removeItem(TEACHER_KEY_STORE); } catch (err) { /* ignore */ } renderTeacher(); });
+      wireSignOut(function () { renderTeacher(); });
     }).catch(function () { root.innerHTML = '<h1>Marking</h1><p>Couldn\'t load submissions. Try again in a minute.</p>'; });
   }
 
   function renderMark(id) {
     timerEl.hidden = true;
     markTitle();
-    var key = teacherKey();
-    if (!key) return renderTeacher();
+    if (!SCRIPT_URL) { root.innerHTML = '<h1>Marking</h1><p>Turn on the class script first (scriptUrl in config.js).</p>'; return; }
+    if (needSignIn("", function () { renderMark(id); })) return;
     root.innerHTML = '<h1>Marking</h1><p class="sub">Loading…</p>';
     getJson(SCRIPT_URL + "?action=work&id=" + encodeURIComponent(id)).then(function (res) {
       if (!res.ok) throw new Error(res.error);
@@ -159,11 +162,15 @@
       document.getElementById("save-marks").addEventListener("click", function () {
         var btn = this, msgEl = document.getElementById("save-msg");
         btn.disabled = true; msgEl.textContent = "Saving…";
-        var body = JSON.stringify({ action: "mark", key: key, workId: id, note: document.getElementById("note").value,
-          marks: Object.keys(state).map(function (n) { return { n: +n, mark: state[n].mark, comment: state[n].comment }; }) });
-        fetch(SCRIPT_URL, { method: "POST", body: body }).then(function (r) { return r.json(); }).then(function (r) {
+        Auth.post(SCRIPT_URL, { action: "mark", workId: id, note: document.getElementById("note").value,
+          marks: Object.keys(state).map(function (n) { return { n: +n, mark: state[n].mark, comment: state[n].comment }; }) }).then(function (r) {
           btn.disabled = false;
-          if (!r.ok) { msgEl.innerHTML = '<span class="warn">Not saved: ' + esc(r.error) + '</span>'; return; }
+          if (!r.ok) {
+            // Sign-in expired: keep the marks on screen, show the button, and let the teacher press Save again.
+            msgEl.innerHTML = '<span class="warn">Not saved. ' + esc(Auth.message(r.error)) + '</span><span id="g-again"></span>';
+            if (!Auth.token()) Auth.signIn(document.getElementById("g-again"), function () { msgEl.textContent = "Signed in. Press Save marks again."; });
+            return;
+          }
           msgEl.textContent = "✓ Saved. Marked score " + r.marked + " / " + r.total + ".";
         }).catch(function () { btn.disabled = false; msgEl.innerHTML = '<span class="warn">Not saved. Check your connection and try again.</span>'; });
       });
