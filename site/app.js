@@ -215,6 +215,8 @@
           h("span", { class: "action-title" }, "Mixed challenge"), h("span", { class: "action-sub" }, "10 random questions from every lesson. A quick warm-up for class.")),
         h("button", { class: "action judge", type: "button", onclick: function () { go("judge"); } },
           h("span", { class: "action-title" }, "Speaking judge"), judgeSub),
+        h("a", { class: "action mock", href: (CFG.siteUrl || "") + "mock/" },
+          h("span", { class: "action-title" }, "IELTS mock test"), h("span", { class: "action-sub" }, "The full computer test: Listening, Reading and Writing, then Speaking with your teacher. About 3 hours, full screen.")),
         h("a", { class: "action exam", href: (CFG.siteUrl || "") + "exam/week-5/" },
           h("span", { class: "action-title" }, "Week 5 exam"), h("span", { class: "action-sub" }, "Homework test: A memorable trip. Travel words, past tenses and a short story. 36 questions, 35 minutes.")),
         h("a", { class: "action exam", href: (CFG.siteUrl || "") + "exam/week-4/" },

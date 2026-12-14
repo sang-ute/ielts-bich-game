@@ -22,6 +22,26 @@ It has seven lessons and 44 activities:
 - Public site: https://sang-ute.github.io/ielts-bich-game/
 - Class version on claude.ai: https://claude.ai/artifact/WfkyKywkapCviNqJuL7cLR (opens for people the owner shares it with)
 
+## IELTS mock test (computer-delivered style)
+
+`site/mock/` runs a full Academic test the way the computer-delivered IELTS does: **Listening** (4 parts,
+40 questions; the recording plays once, then 2 minutes to check) → **Reading** (3 passages, 40 questions,
+60 minutes, passage and questions side by side) → **Writing** (Task 1 with a chart, Task 2, 60 minutes, word
+count) → **Speaking**, which the teacher runs live while the page records each part.
+
+- Exam rules in the browser: the test must stay in **full screen** (leaving it covers the test and is counted),
+  only **Ctrl/Cmd + C, X, V** work (Ctrl+F, select all, print, F-keys are blocked and counted), no spellcheck,
+  a custom right-click menu to **highlight** in four colours, text size and colour settings, a Review flag and
+  a question navigator. The sections run on with a 60-second start screen between them.
+- Answers are kept in the browser as she goes (a reload continues where she was). At the end of Writing the
+  80 answers and both essays go to the score sheet with a work ID, plus counts of full-screen exits, tab
+  switches and blocked keys. Essays and recordings are "free answers" (correct answer `—`): on the marking
+  page they get a feedback box instead of ✓/✗ and are not counted in the score.
+- Each speaking part is uploaded to the teacher's Drive folder in Settings **B4** (or the `RECORDINGS_FOLDER`
+  script property) and linked on the marking page and the student's View your work page.
+- Content is in `site/mock/test1.js`; the listening audio was made with Kokoro TTS. For a new test, copy
+  `test1.js`, change `id` and `lesson`, and add the page to the dashboard.
+
 ## Teacher sign-in
 
 The dashboard and the marking pages (`?teacher`) use **Sign in with Google**. The page gets a signed

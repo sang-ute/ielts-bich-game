@@ -21,8 +21,9 @@
 
   // kind: "game" (scores only), "exam" / "reading" (every answer saved, can be marked), "fun" (nothing sent)
   var SITES = [
-    { title: "Week 5 exam", sub: "A memorable trip · travel words, past tenses, a short story · 36 questions, 35 min", path: "exam/week-5/", kind: "exam", lessons: ["Week 5 exam"], color: "coral" },
-    { title: "Week 4 exam", sub: "-ed sounds and listening · 34 questions, 30 min", path: "exam/week-4/", kind: "exam", lessons: ["Week 4 exam"], color: "sky" },
+    { title: "IELTS mock test 1", sub: "Full computer-style test: Listening 40 · Reading 40 · Writing 2 tasks · Speaking with you (recorded to Drive)", path: "mock/", kind: "exam", lessons: ["Mock test 1"], color: "coral" },
+    { title: "Week 5 exam", sub: "A memorable trip · travel words, past tenses, a short story · 36 questions, 35 min", path: "exam/week-5/", kind: "exam", lessons: ["Week 5 exam"], color: "sky" },
+    { title: "Week 4 exam", sub: "-ed sounds and listening · 34 questions, 30 min", path: "exam/week-4/", kind: "exam", lessons: ["Week 4 exam"], color: "grape" },
     { title: "Reading tests", sub: "3 passages, 40 questions · headings, T/F/NG, multiple choice, completion", path: "reading/", kind: "reading", prefix: "Reading: ", color: "gold" },
     { title: "Build your hometown", sub: "Hometown lesson · 7 mini-games · just for fun, nothing is sent", path: "hometown/", kind: "fun", color: "mint" },
     { title: "Practice Quest", sub: "All lesson games, mixed challenge and the speaking judge", path: "", kind: "game", color: "grape" }

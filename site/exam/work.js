@@ -33,6 +33,15 @@
   /* ---------- View your work (student) ---------- */
   function getJson(url) { return fetch(url).then(function (r) { return r.json(); }); }
   function markOf(it) { return it.mark === "✓" ? true : it.mark === "✗" ? false : !!it.auto; }
+  // Free answers (essays, speaking recordings) have "—" as the correct answer: the teacher writes feedback, no ✓/✗.
+  function isFree(it) { return String(it.right) === "—"; }
+  function scored(items) { return items.filter(function (it) { return !isFree(it); }); }
+  function freeAnswer(it) {
+    var g = String(it.given || "");
+    if (/^https:\/\/drive\.google\.com\//.test(g)) return '<p><a href="' + esc(g) + '" target="_blank" rel="noopener">▶ Listen to the recording</a></p>';
+    if (!g.trim()) return '<p><b>(blank)</b></p>';
+    return '<div class="essay">' + esc(g) + '</div>';
+  }
 
   function renderWork(id) {
     timerEl.hidden = true;
@@ -41,14 +50,19 @@
     getJson(SCRIPT_URL + "?action=work&id=" + encodeURIComponent(id)).then(function (res) {
       if (!res.ok) throw new Error(res.error || "error");
       var sm = res.summary, items = res.items, marked = items.some(function (i) { return i.mark || i.comment; }) || !!sm.marked;
-      var got = items.filter(markOf).length;
+      var got = scored(items).filter(markOf).length;
       var head = '<h1>Your work</h1><p class="sub">' + esc(sm.student) + ' · ' + esc(sm.lesson) + ' · ' + esc(new Date(sm.time).toLocaleString()) + '</p>' +
-        '<div class="score"><div class="total">' + (marked ? "Marked by teacher" : "Auto score") + '<b>' + got + ' / ' + items.length + '</b></div>' +
+        '<div class="score"><div class="total">' + (marked ? "Marked by teacher" : "Auto score") + '<b>' + got + ' / ' + scored(items).length + '</b></div>' +
         (marked ? '<div>Auto score<b>' + esc(sm.score) + ' / ' + esc(sm.total) + '</b></div>' : '') + '</div>' +
         (marked ? "" : '<p class="send">Your teacher hasn\'t marked this yet. Check back later.</p>') +
         (sm.note ? '<div class="note"><p><b>Teacher\'s note:</b> ' + esc(sm.note) + '</p></div>' : "");
       var html = "";
       items.forEach(function (it) {
+        if (isFree(it)) {
+          html += '<div class="res free"><span class="mark">' + esc(it.n) + '.</span> ' + esc(it.q) + freeAnswer(it) +
+            (it.comment ? '<div class="comment"><b>Teacher:</b> ' + esc(it.comment) + '</div>' : (marked ? "" : '<div class="why">Your teacher will give feedback on this.</div>')) + '</div>';
+          return;
+        }
         var ok = markOf(it), changed = it.mark && (it.mark === "✓") !== !!it.auto;
         html += '<div class="res ' + (ok ? "ok" : "bad") + '"><span class="mark">' + esc(it.n) + '. ' + (ok ? "✓" : "✗") + '</span> ' + esc(it.q) +
           '<div>Your answer: <b>' + (String(it.given).trim() ? esc(it.given) : "(blank)") + '</b>' + (ok ? "" : ' · Correct: <b>' + esc(it.right) + '</b>') + '</div>' +
@@ -149,6 +163,11 @@
         '<p class="sub">Each answer starts with the automatic mark. Click ✓ or ✗ to change it, and add a comment if you like.</p>';
       var html = "";
       items.forEach(function (it) {
+        if (isFree(it)) {
+          html += '<div class="res free mark-item" data-n="' + esc(it.n) + '" data-free="1"><span class="mark">' + esc(it.n) + '.</span> ' + esc(it.q) + freeAnswer(it) +
+            '<div class="mark-row"><textarea class="note-in comment-in" rows="3" maxlength="1000" placeholder="Band and feedback" aria-label="Feedback for ' + esc(it.q) + '">' + esc(it.comment || "") + '</textarea></div></div>';
+          return;
+        }
         html += '<div class="res mark-item" data-n="' + esc(it.n) + '"><span class="mark">' + esc(it.n) + '.</span> ' + esc(it.q) +
           '<div>Answer: <b>' + (String(it.given).trim() ? esc(it.given) : "(blank)") + '</b> · Correct: <b>' + esc(it.right) + '</b> · Auto: ' + (it.auto ? "✓" : "✗") + '</div>' +
           '<div class="mark-row"><button type="button" class="opt" data-v="ok">✓ Correct</button><button type="button" class="opt" data-v="bad">✗ Wrong</button>' +
@@ -161,13 +180,13 @@
 
       function paint() {
         var got = 0;
-        root.querySelectorAll(".mark-item").forEach(function (el) {
+        root.querySelectorAll(".mark-item:not([data-free])").forEach(function (el) {
           var st = state[el.getAttribute("data-n")], ok = st.mark ? st.mark === "ok" : st.auto;
           if (ok) got++;
           el.classList.toggle("ok", ok); el.classList.toggle("bad", !ok);
           el.querySelectorAll(".opt").forEach(function (b) { b.setAttribute("aria-pressed", String((st.mark || (st.auto ? "ok" : "bad")) === b.getAttribute("data-v"))); });
         });
-        document.getElementById("mark-total").textContent = got + " / " + items.length;
+        document.getElementById("mark-total").textContent = got + " / " + scored(items).length;
       }
       root.querySelectorAll(".mark-item").forEach(function (el) {
         var st = state[el.getAttribute("data-n")];

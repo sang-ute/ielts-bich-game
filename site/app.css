@@ -113,6 +113,7 @@ h3 { font-size: 19px; font-weight: 800; }
 .action.exam { background: var(--sky); text-decoration: none; }
 .action.reading { background: var(--gold); text-decoration: none; }
 .action.hometown { background: var(--mint); text-decoration: none; }
+.action.mock { background: var(--coral); text-decoration: none; }
 .action-title { font-family: var(--font-display); font-weight: 900; font-size: 23px; }
 .action-sub { font-size: 15px; font-weight: 600; opacity: 0.85; }
 .action:hover { transform: translateY(-2px) rotate(-0.4deg); }

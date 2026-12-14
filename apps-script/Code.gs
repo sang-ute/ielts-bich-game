@@ -50,6 +50,7 @@ function doPost(e) {
   if (data.action === 'judge') return judge_(data);
   if (data.action === 'mark') return saveMarks_(data);
   if (data.action === 'list') return listWork_(data);
+  if (data.action === 'recording') return saveRecording_(data);
   return saveScore_(data);
 }
 
@@ -88,7 +89,8 @@ function saveScore_(data) {
     if (work.length) {
       var exam = clean_(data.exam, 40);
       workSheet_().getRange(workSheet_().getLastRow() + 1, 1, work.length, WORK_HEADERS.length).setValues(work.map(function (w) {
-        return [when, workId, name, exam, num_(w.n), clean_(w.sec, 4), clean_(w.q, 300), clean_(w.given, 120), clean_(w.right, 120), w.ok ? '✓' : '✗', '', ''];
+        var free = String(w.right) === '—'; // essays: the whole text, no right answer
+        return [when, workId, name, exam, num_(w.n), clean_(w.sec, 4), clean_(w.q, 300), free ? cleanText_(w.given, 8000) : clean_(w.given, 120), clean_(w.right, 120), w.ok ? '✓' : '✗', '', ''];
       }));
     }
     return json_({ ok: true });
@@ -109,6 +111,7 @@ function seconds_(v) {
 // "1✓ 2✗ (wrote: /t/) 3✓ …": readable at a glance in the Scores tab.
 function answersText_(work) {
   return work.map(function (w) {
+    if (String(w.right) === '—') return num_(w.n) + '✎';
     return num_(w.n) + (w.ok ? '✓' : '✗' + (String(w.given || '').trim() ? ' (wrote: ' + String(w.given).slice(0, 40) + ')' : ' (blank)'));
   }).join('  ');
 }
@@ -225,14 +228,59 @@ function saveMarks_(data) {
       var m = byN[w.n];
       if (m) {
         w.mark = m.mark === 'ok' ? '✓' : m.mark === 'bad' ? '✗' : '';
-        w.comment = clean_(m.comment, 300);
+        w.comment = clean_(m.comment, w.right === '—' ? 1000 : 300);
         sh.getRange(w.row, 11, 1, 2).setValues([[w.mark, w.comment]]);
       }
-      if (w.mark ? w.mark === '✓' : w.auto) got++;
+      if (w.right !== '—' && (w.mark ? w.mark === '✓' : w.auto)) got++;
     });
+    var scoredN = items.filter(function (w) { return w.right !== '—'; }).length;
     var srow = scoreRow_(workId);
-    if (srow) sheet_().getRange(srow, COL.marked, 1, 2).setValues([[got + ' / ' + items.length, clean_(data.note, 500)]]);
-    return json_({ ok: true, marked: got, total: items.length });
+    if (srow) sheet_().getRange(srow, COL.marked, 1, 2).setValues([[got + ' / ' + scoredN, clean_(data.note, 500)]]);
+    return json_({ ok: true, marked: got, total: scoredN });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (ignored) {}
+  }
+}
+
+// ------------------------------------------------------------------ speaking recordings (mock tests)
+// The page uploads each speaking part after the student has submitted the test. The file goes into the
+// teacher's Drive folder (script property RECORDINGS_FOLDER, or cell B4 of the Settings tab) and keeps
+// that folder's sharing. Its link is added to the submission as question 82 + part, so it shows on the
+// marking page and on the student's View your work page.
+function saveRecording_(data) {
+  var workId = String(data.workId || '');
+  if (!/^[a-z0-9]{12,32}$/.test(workId)) return json_({ ok: false, error: 'bad_id' });
+  var part = num_(data.part);
+  if (!(part >= 1 && part <= 3)) return json_({ ok: false, error: 'bad_part' });
+  var b64 = String(data.data || '');
+  if (!b64 || b64.length > 25000000 || !/^[A-Za-z0-9+\/=]+$/.test(b64.slice(0, 200))) return json_({ ok: false, error: 'bad_audio' });
+  var mime = String(data.mime || '').split(';')[0];
+  if (!/^audio\/[a-z0-9.+-]+$/i.test(mime)) mime = 'audio/webm';
+  var folderId = setting_('RECORDINGS_FOLDER', 'B4');
+  if (!folderId) return json_({ ok: false, error: 'not_configured' });
+  var cache = CacheService.getScriptCache(), ck = 'rec_' + workId, used = Number(cache.get(ck) || 0);
+  if (used >= 12) return json_({ ok: false, error: 'too_many' });
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    var srow = scoreRow_(workId);
+    if (!srow) return json_({ ok: false, error: 'not_found' }); // only for tests that were really submitted
+    cache.put(ck, String(used + 1), 21600);
+    var student = String(sheet_().getRange(srow, 2).getValue() || '');
+    var ext = /mp4|m4a|aac/.test(mime) ? '.m4a' : /ogg/.test(mime) ? '.ogg' : '.webm';
+    var name = clean_(data.name, 150).replace(/[\\\/:*?"<>|]/g, '-') || (student + ' speaking part ' + part + ext);
+    var file = DriveApp.getFolderById(folderId).createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, name));
+    var url = file.getUrl(), n = 82 + part;
+    var items = readWork_(workId), sh = workSheet_();
+    var same = items.filter(function (w) { return Number(w.n) === n; })[0];
+    if (same) sh.getRange(same.row, 8, 1, 5).setValues([[url, '—', '✗', '', '']]);
+    else {
+      var exam = items.length ? sh.getRange(items[0].row, 4).getValue() : '';
+      sh.appendRow([new Date(), workId, student, exam, n, 'S', 'Speaking ' + clean_(data.title, 20) + ' recording', url, '—', '✗', '', '']);
+    }
+    return json_({ ok: true, url: url });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
@@ -243,6 +291,7 @@ function saveMarks_(data) {
 // Run this once from the editor (Run > authorize) so Google asks for permission.
 function authorize() {
   sheet_();
+  DriveApp.getRootFolder();
   PropertiesService.getScriptProperties();
   return 'ok';
 }
@@ -440,6 +489,13 @@ function judgeSchema_(isWrite) {
 // ------------------------------------------------------------------ helpers
 // Text from students: strip control characters, cap the length, and stop
 // anything that starts like a formula from being run by the sheet.
+// Like clean_, but keeps paragraph breaks (essays).
+function cleanText_(value, max) {
+  var s = String(value == null ? '' : value).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ')
+    .replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
 function clean_(value, max) {
   var s = String(value == null ? '' : value).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
   return /^[=+\-@]/.test(s) ? "'" + s : s;
