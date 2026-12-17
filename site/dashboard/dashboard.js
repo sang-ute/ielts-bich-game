@@ -21,6 +21,7 @@
 
   // kind: "game" (scores only), "exam" / "reading" (every answer saved, can be marked), "fun" (nothing sent)
   var SITES = [
+    { title: "Week 5 quick review", sub: "-ed / -ing adjectives and past tenses, from the Week 5 mistakes · 22 questions, 15 min", path: "exam/week-5-review/", kind: "exam", lessons: ["Week 5 quick review"], color: "gold" },
     { title: "IELTS mock test 1", sub: "Full computer-style test: Listening 40 · Reading 40 · Writing 2 tasks · Speaking with you (recorded to Drive)", path: "mock/", kind: "exam", lessons: ["Mock test 1"], color: "coral" },
     { title: "Week 5 exam", sub: "A memorable trip · travel words, past tenses, a short story · 36 questions, 35 min", path: "exam/week-5/", kind: "exam", lessons: ["Week 5 exam"], color: "sky" },
     { title: "Week 4 exam", sub: "-ed sounds and listening · 34 questions, 30 min", path: "exam/week-4/", kind: "exam", lessons: ["Week 4 exam"], color: "grape" },
