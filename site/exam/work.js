@@ -2,33 +2,23 @@
  *   ?work=<id>            a student's own submission, with the teacher's marks and comments
  *   ?teacher              the teacher's list of all submissions (needs the teacher's Google sign-in, see teacher-signin.js)
  *   ?teacher&mark=<id>    mark one submission answer by answer
- * Use: ExamWork.route({ root, timerEl, scriptUrl, passage }) returns true when it drew one of these pages. */
+ * Use: ExamWork.route({ root, timerEl, scriptUrl, paper }) returns true when it drew one of these pages.
+ *
+ * paper(summary) gives the test as the student saw it, so answers are shown on the paper itself; return null
+ * for another test's submission (then it falls back to a plain list). It is a list of pages:
+ *   { title, nav, left, groups: [{ head, instr, before, box: { title, rows: [[key, text]] }, items: [question] }] }
+ *   left / before are ready-made HTML (passage, recording, map); everything else is plain text.
+ *   question: { n, num, sub, ui: "list" | "row" | "select" | "text", prompt, options, values, letters, answer, why }
+ *     n = number in the sheet, num = number shown, values = how each option is saved (default: its text).
+ * Weekly exams build it with ExamWork.fromSections(SECTIONS). */
 (function () {
   "use strict";
-  var root, timerEl, SCRIPT_URL, passageFor;
+  var root, timerEl, SCRIPT_URL, paperFor;
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
   function workUrl(id) { return location.pathname + "?work=" + id; }
-
-  /* Reading tests: the passage on the left, the answers on the right, like the computer IELTS test.
-   * On a narrow screen, two tabs switch between them. Pages with no passage stay one column. */
-  function layout(head, body, sm) {
-    var p = passageFor ? passageFor(sm) : "";
-    root.classList.toggle("wide", !!p);
-    if (!p) { root.innerHTML = head + body; return; }
-    root.innerHTML = head +
-      '<div class="tabs" role="tablist"><button type="button" class="tab" data-view="p" aria-selected="false">Passage</button><button type="button" class="tab" data-view="q" aria-selected="true">Answers</button></div>' +
-      '<div class="rd" data-view="q"><section class="passage" aria-label="Passage">' + p + '</section><section class="questions" aria-label="Answers">' + body + '</section></div>';
-    var rd = root.querySelector(".rd");
-    root.querySelectorAll(".tab").forEach(function (b) {
-      b.addEventListener("click", function () {
-        rd.setAttribute("data-view", b.getAttribute("data-view"));
-        root.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
-      });
-    });
-  }
 
   /* ---------- View your work (student) ---------- */
   function getJson(url) { return fetch(url).then(function (r) { return r.json(); }); }
@@ -43,34 +33,128 @@
     return '<div class="essay">' + esc(g) + '</div>';
   }
 
+  /* ---------- The test paper with the answers on it ---------- */
+  function same(a, b) { return String(a).trim().slice(0, 120).trim() === String(b).trim().slice(0, 120).trim(); } // the sheet keeps 120 characters
+  function indexOfAnswer(list, v) { for (var i = 0; i < list.length; i++) if (same(list[i], v)) return i; return -1; }
+  function answerHtml(q, it, who) {
+    var given = String(it.given == null ? "" : it.given).trim();
+    var key = it.auto ? "" : '<p class="pkey">Correct answer: <b>' + esc(it.right) + '</b></p>';
+    var none = '<p class="pnone">' + who + ': <b>(blank)</b></p>';
+    if (q.ui === "text") {
+      var gap = '<span class="pgap" title="' + who + '">' + (given ? esc(given) : "(blank)") + '</span>';
+      var text = q.prompt.indexOf("{gap}") === -1 ? q.prompt + " {gap}" : q.prompt;
+      return '<p class="prompt">' + text.split("{gap}").map(esc).join(gap) + '</p>' + key;
+    }
+    var pick = given ? indexOfAnswer(q.values || q.options, given) : -1;
+    var head = q.prompt ? '<p class="prompt">' + esc(q.prompt) + '</p>' : "";
+    if (given && pick === -1) return head + '<p class="pnone">' + who + ': <b>' + esc(given) + '</b></p>' + key; // the question has changed since
+    if (q.ui === "select") return '<div class="pselrow">' + head + '<span class="pgap" title="' + who + '">' + (given ? esc(q.options[pick]) : "(blank)") + '</span></div>' + key;
+    return head + '<ul class="popts ' + q.ui + '">' + q.options.map(function (o, i) {
+      var chosen = i === pick, right = i === q.answer;
+      return '<li class="popt' + (chosen ? " chosen" : "") + (right ? " right" : "") + '"><span class="pdot" aria-hidden="true">' + (right ? "✓" : chosen ? "✗" : "") + '</span><span>' +
+        (q.letters ? '<b>' + "ABCDEFGHIJ"[i] + '</b> ' : "") + esc(o) + '</span>' +
+        (chosen || right ? '<em>' + (chosen ? who : "") + (chosen && right ? " · " : "") + (right ? "Correct" : "") + '</em>' : "") + '</li>';
+    }).join("") + '</ul>' + (given ? "" : none);
+  }
+  // card(question, item) draws one question; pages with a left side put it next to the questions.
+  function paperHtml(sm, items, card) {
+    var pages = paperFor ? paperFor(sm) : null, byN = {}, nav = "";
+    root.classList.toggle("wide", !!pages);
+    items.forEach(function (it) { byN[it.n] = it; });
+    function num(n, label) { nav += '<button type="button" class="pnum" data-jump="' + esc(n) + '">' + esc(label) + '</button>'; }
+    var html = (pages || []).map(function (p) {
+      if (p.nav) nav += '<span class="pnavl">' + esc(p.nav) + '</span>';
+      var qs = p.groups.map(function (g) {
+        return '<div class="pgroup">' + (g.head ? '<h3>' + esc(g.head) + '</h3>' : "") + (g.instr ? '<p class="instr">' + esc(g.instr) + '</p>' : "") + (g.before || "") +
+          (g.box ? '<div class="pbox">' + (g.box.title ? '<div class="pbox-h">' + esc(g.box.title) + '</div>' : "") + g.box.rows.map(function (r) { return '<p>' + (r[0] ? '<b>' + esc(r[0]) + '</b> ' : "") + esc(r[1]) + '</p>'; }).join("") + '</div>' : "") +
+          g.items.map(function (q) {
+            var it = byN[q.n]; if (!it) return "";
+            delete byN[q.n]; num(q.n, q.num || q.n);
+            return (q.sub ? '<h4 class="psub">' + esc(q.sub) + '</h4>' : "") + card(q, it);
+          }).join("") + '</div>';
+      }).join("");
+      return '<section class="ppage">' + (p.title ? '<h2>' + esc(p.title) + '</h2>' : "") +
+        (p.left ? '<div class="pp"><aside class="pleft" tabindex="0">' + p.left + '</aside><div class="pright">' + qs + '</div></div>' : qs) + '</section>';
+    }).join("");
+    var rest = items.filter(function (it) { return byN[it.n]; });
+    if (rest.length) html += (pages ? '<h2>' + (rest[0].sec === "S" ? "Speaking" : "Other answers") + '</h2>' : "") + rest.map(function (it) {
+      num(it.n, it.n);
+      return card({ n: it.n, ui: "text", prompt: it.q + " {gap}" }, it);
+    }).join("");
+    return html + '<nav class="pnav" aria-label="Questions">' + nav + '</nav>';
+  }
+  function wirePaper() {
+    root.querySelector(".pnav").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-jump]"); if (!b) return;
+      var el = root.querySelector('.res[data-n="' + b.getAttribute("data-jump") + '"]');
+      if (el) el.scrollIntoView({ block: "center" });
+    });
+  }
+  function paintNum(n, ok) {
+    var b = root.querySelector('.pnum[data-jump="' + n + '"]');
+    if (b) { b.classList.toggle("ok", ok); b.classList.toggle("bad", !ok); }
+  }
+  function whyHtml(q) { return q.why ? '<p class="why">' + esc(q.why) + '</p>' : ""; }
+
+  function fromSections(sections, leftFor) {
+    var pages = [];
+    sections.forEach(function (sec) {
+      var page = null, left = "";
+      sec.parts.forEach(function (part) {
+        var l = (leftFor && leftFor(part)) || (part.passage ? '<h4>' + esc(part.passage.title) + '</h4>' + part.passage.paras.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join("") : "");
+        if (!page || (l && l !== left)) { page = { title: page ? "" : sec.title, left: l, groups: [] }; left = l; pages.push(page); }
+        page.groups.push({
+          head: part.head, instr: part.instr,
+          box: part.bank ? { title: "Word box", rows: [["", part.bank.join("  ·  ")]] } : part.form ? { rows: [[part.form, ""]] } : null,
+          items: part.items.map(function (q) {
+            var short = q.kind === "choice" && q.options.every(function (o) { return o.length <= 14; });
+            return { n: q.n, ui: q.kind === "text" ? "text" : short ? "row" : "list", prompt: q.prompt, options: q.options, answer: q.answer, why: q.why };
+          })
+        });
+      });
+    });
+    return pages;
+  }
+
+  // Each submission opens on its own test's page (one list shows every test).
+  function pageOf(lesson) {
+    var m, path = /^Reading: /.test(lesson) ? "reading/" : /^Mock test /.test(lesson) ? "mock/" :
+      (m = /^Week (\d+) exam$/.exec(lesson)) ? "exam/week-" + m[1] + "/" : (m = /^Week (\d+) quick review$/.exec(lesson)) ? "exam/week-" + m[1] + "-review/" : "";
+    return path ? new URL("../" + path, HERE).pathname : location.pathname;
+  }
+
+  // Older rows: the sheet turned the answers TRUE / FALSE into booleans.
+  function asText(it) {
+    ["given", "right"].forEach(function (k) { if (typeof it[k] === "boolean") it[k] = String(it[k]).toUpperCase(); });
+    return it;
+  }
+
   function renderWork(id) {
     timerEl.hidden = true;
     root.innerHTML = '<h1>Your work</h1><p class="sub">Loading…</p>';
     if (!SCRIPT_URL) { root.innerHTML = '<h1>Your work</h1><p>Saving work is not turned on for this site.</p>'; return; }
     getJson(SCRIPT_URL + "?action=work&id=" + encodeURIComponent(id)).then(function (res) {
       if (!res.ok) throw new Error(res.error || "error");
-      var sm = res.summary, items = res.items, marked = items.some(function (i) { return i.mark || i.comment; }) || !!sm.marked;
+      var sm = res.summary, items = res.items.map(asText), marked = items.some(function (i) { return i.mark || i.comment; }) || !!sm.marked;
       var got = scored(items).filter(markOf).length;
       var head = '<h1>Your work</h1><p class="sub">' + esc(sm.student) + ' · ' + esc(sm.lesson) + ' · ' + esc(new Date(sm.time).toLocaleString()) + '</p>' +
         '<div class="score"><div class="total">' + (marked ? "Marked by teacher" : "Auto score") + '<b>' + got + ' / ' + scored(items).length + '</b></div>' +
         (marked ? '<div>Auto score<b>' + esc(sm.score) + ' / ' + esc(sm.total) + '</b></div>' : '') + '</div>' +
         (marked ? "" : '<p class="send">Your teacher hasn\'t marked this yet. Check back later.</p>') +
         (sm.note ? '<div class="note"><p><b>Teacher\'s note:</b> ' + esc(sm.note) + '</p></div>' : "");
-      var html = "";
-      items.forEach(function (it) {
-        if (isFree(it)) {
-          html += '<div class="res free"><span class="mark">' + esc(it.n) + '.</span> ' + esc(it.q) + freeAnswer(it) +
-            (it.comment ? '<div class="comment"><b>Teacher:</b> ' + esc(it.comment) + '</div>' : (marked ? "" : '<div class="why">Your teacher will give feedback on this.</div>')) + '</div>';
-          return;
-        }
+      var html = paperHtml(sm, items, function (q, it) {
+        var num = '<span class="mark">' + esc(q.num || it.n) + '.';
+        if (isFree(it)) return '<div class="res free" data-n="' + esc(it.n) + '">' + num + '</span> ' + esc(it.q) + freeAnswer(it) +
+          (it.comment ? '<div class="comment"><b>Teacher:</b> ' + esc(it.comment) + '</div>' : (marked ? "" : '<div class="why">Your teacher will give feedback on this.</div>')) + '</div>';
         var ok = markOf(it), changed = it.mark && (it.mark === "✓") !== !!it.auto;
-        html += '<div class="res ' + (ok ? "ok" : "bad") + '"><span class="mark">' + esc(it.n) + '. ' + (ok ? "✓" : "✗") + '</span> ' + esc(it.q) +
-          '<div>Your answer: <b>' + (String(it.given).trim() ? esc(it.given) : "(blank)") + '</b>' + (ok ? "" : ' · Correct: <b>' + esc(it.right) + '</b>') + '</div>' +
+        return '<div class="res pq ' + (ok ? "ok" : "bad") + '" data-n="' + esc(it.n) + '">' + num + ' ' + (ok ? "✓" : "✗") + '</span><div class="pbody">' + answerHtml(q, it, "Your answer") + whyHtml(q) +
           (changed ? '<div class="why">Teacher changed the mark to ' + (ok ? "correct" : "wrong") + '.</div>' : "") +
-          (it.comment ? '<div class="comment"><b>Teacher:</b> ' + esc(it.comment) + '</div>' : "") + '</div>';
+          (it.comment ? '<div class="comment"><b>Teacher:</b> ' + esc(it.comment) + '</div>' : "") + '</div></div>';
       });
       html += '<div class="submit-row"><a class="btn ghost" href="' + esc(location.pathname) + '" style="text-decoration:none">Back</a></div>';
-      layout(head, html, sm);
+      root.innerHTML = head + html;
+      wirePaper();
+      scored(items).forEach(function (it) { paintNum(it.n, markOf(it)); });
     }).catch(function () {
       root.innerHTML = '<h1>Your work</h1><p>Couldn\'t load this work. Check the link, or try again in a minute.</p>';
     });
@@ -137,7 +221,7 @@
       else html += '<table class="list"><thead><tr><th>Student</th><th>Test</th><th>Submitted</th><th>Auto</th><th>Marked</th><th></th></tr></thead><tbody>' +
         items.map(function (x) {
           return '<tr><td>' + esc(x.student) + '</td><td>' + esc(x.lesson) + '</td><td>' + esc(new Date(x.time).toLocaleString()) + '</td><td>' + esc(x.score) + ' / ' + esc(x.total) + '</td><td>' + (x.marked ? esc(x.marked) : '<span class="warn">not yet</span>') + '</td>' +
-            '<td><a href="' + esc(location.pathname + "?teacher&mark=" + x.workId) + '">' + (x.marked ? "Review" : "Mark") + '</a></td></tr>';
+            '<td><a href="' + esc(pageOf(x.lesson) + "?teacher&mark=" + x.workId) + '">' + (x.marked ? "Review" : "Mark") + '</a></td></tr>';
         }).join("") + '</tbody></table>';
       root.innerHTML = signedInLine() + html;
       var sel = document.getElementById("lesson-filter");
@@ -154,29 +238,27 @@
     root.innerHTML = '<h1>Marking</h1><p class="sub">Loading…</p>';
     getJson(SCRIPT_URL + "?action=work&id=" + encodeURIComponent(id)).then(function (res) {
       if (!res.ok) throw new Error(res.error);
-      var sm = res.summary, items = res.items;
+      var sm = res.summary, items = res.items.map(asText);
       var state = {};
       items.forEach(function (it) { state[it.n] = { mark: it.mark === "✓" ? "ok" : it.mark === "✗" ? "bad" : "", comment: it.comment || "", auto: !!it.auto }; });
       var head = '<p><a href="' + esc(location.pathname + "?teacher") + '">&larr; All submissions</a></p>' +
         '<h1>' + esc(sm.student) + '</h1><p class="sub">' + esc(sm.lesson) + ' · ' + esc(new Date(sm.time).toLocaleString()) + ' · ' + esc(sm.details) + '</p>' +
         '<div class="score"><div class="total">Marked<b id="mark-total"></b></div><div>Auto<b>' + esc(sm.score) + ' / ' + esc(sm.total) + '</b></div></div>' +
         '<p class="sub">Each answer starts with the automatic mark. Click ✓ or ✗ to change it, and add a comment if you like.</p>';
-      var html = "";
-      items.forEach(function (it) {
-        if (isFree(it)) {
-          html += '<div class="res free mark-item" data-n="' + esc(it.n) + '" data-free="1"><span class="mark">' + esc(it.n) + '.</span> ' + esc(it.q) + freeAnswer(it) +
-            '<div class="mark-row"><textarea class="note-in comment-in" rows="3" maxlength="1000" placeholder="Band and feedback" aria-label="Feedback for ' + esc(it.q) + '">' + esc(it.comment || "") + '</textarea></div></div>';
-          return;
-        }
-        html += '<div class="res mark-item" data-n="' + esc(it.n) + '"><span class="mark">' + esc(it.n) + '.</span> ' + esc(it.q) +
-          '<div>Answer: <b>' + (String(it.given).trim() ? esc(it.given) : "(blank)") + '</b> · Correct: <b>' + esc(it.right) + '</b> · Auto: ' + (it.auto ? "✓" : "✗") + '</div>' +
+      var who = esc(sm.student) + "'s answer";
+      var html = paperHtml(sm, items, function (q, it) {
+        var label = esc(q.num || it.n);
+        if (isFree(it)) return '<div class="res free mark-item" data-n="' + esc(it.n) + '" data-free="1"><span class="mark">' + label + '.</span> ' + esc(it.q) + freeAnswer(it) +
+          '<div class="mark-row"><textarea class="note-in comment-in" rows="3" maxlength="1000" placeholder="Band and feedback" aria-label="Feedback for ' + esc(it.q) + '">' + esc(it.comment || "") + '</textarea></div></div>';
+        return '<div class="res pq mark-item" data-n="' + esc(it.n) + '"><span class="mark">' + label + '.</span><div class="pbody">' + answerHtml(q, it, who) + whyHtml(q) +
           '<div class="mark-row"><button type="button" class="opt" data-v="ok">✓ Correct</button><button type="button" class="opt" data-v="bad">✗ Wrong</button>' +
-          '<input class="gap wide comment-in" placeholder="Comment (optional)" maxlength="300" value="' + esc(it.comment || "") + '" aria-label="Comment for question ' + esc(it.n) + '"></div></div>';
+          '<input class="gap wide comment-in" placeholder="Comment (optional)" maxlength="300" value="' + esc(it.comment || "") + '" aria-label="Comment for question ' + label + '"></div></div></div>';
       });
       html += '<h2>Note to the student</h2><textarea id="note" rows="3" maxlength="500" class="note-in">' + esc(sm.note || "") + '</textarea>' +
         '<div class="submit-row"><button class="btn" type="button" id="save-marks">Save marks</button><span id="save-msg"></span></div>' +
         '<p class="sub">Student\'s link to see your marks: <a href="' + esc(workUrl(id)) + '">View their work</a></p>';
-      layout(head, html, sm);
+      root.innerHTML = head + html;
+      wirePaper();
 
       function paint() {
         var got = 0;
@@ -184,6 +266,7 @@
           var st = state[el.getAttribute("data-n")], ok = st.mark ? st.mark === "ok" : st.auto;
           if (ok) got++;
           el.classList.toggle("ok", ok); el.classList.toggle("bad", !ok);
+          paintNum(el.getAttribute("data-n"), ok);
           el.querySelectorAll(".opt").forEach(function (b) { b.setAttribute("aria-pressed", String((st.mark || (st.auto ? "ok" : "bad")) === b.getAttribute("data-v"))); });
         });
         document.getElementById("mark-total").textContent = got + " / " + scored(items).length;
@@ -217,8 +300,9 @@
 
   window.ExamWork = {
     workUrl: workUrl,
+    fromSections: fromSections,
     route: function (o) {
-      root = o.root; timerEl = o.timerEl || { hidden: true }; SCRIPT_URL = o.scriptUrl || ""; passageFor = o.passage || null;
+      root = o.root; timerEl = o.timerEl || { hidden: true }; SCRIPT_URL = o.scriptUrl || ""; paperFor = o.paper || null;
       var params = new URLSearchParams(location.search);
       if (params.has("teacher") && params.get("mark")) renderMark(params.get("mark"));
       else if (params.has("teacher")) renderTeacher();

@@ -351,12 +351,19 @@
 
   /* ---------- Route ---------- */
   var params = new URLSearchParams(location.search);
-  // The work and marking pages show the passage beside the answers. Submissions store the lesson as "Reading: <title>".
-  function passageFor(sm) {
+  // The work and marking pages show the whole test. Submissions store the lesson as "Reading: <title>".
+  function paper(sm) {
     var t = TESTS.filter(function (x) { return "Reading: " + x.title === sm.lesson; })[0];
-    return t ? passageHtml(t) : "";
+    if (!t) return null;
+    return [{ left: passageHtml(t), groups: t.groups.map(function (g) {
+      return {
+        head: "Questions " + g.from + "–" + g.to, instr: g.instr + (g.limit ? " Write " + g.limit + " from the passage for each answer." : ""),
+        box: g.type === "headings" ? { title: "List of Headings", rows: g.list.map(function (h, i) { return [ROMAN[i], h]; }) } : null,
+        items: g.qs.map(function (q) { return { n: q.n, ui: { select: "select", buttons: "row", list: "list" }[q.ui] || "text", prompt: q.prompt, options: q.options, letters: q.ui === "list", answer: q.answer, why: q.why }; })
+      };
+    }) }];
   }
-  if (window.ExamWork && window.ExamWork.route({ root: root, timerEl: timerEl, scriptUrl: SCRIPT_URL, passage: passageFor })) { /* work or marking page */ }
+  if (window.ExamWork && window.ExamWork.route({ root: root, timerEl: timerEl, scriptUrl: SCRIPT_URL, paper: paper })) { /* work or marking page */ }
   else if (params.get("test") && findTest(params.get("test"))) renderTest(findTest(params.get("test")));
   else renderMenu();
 

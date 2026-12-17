@@ -419,7 +419,8 @@
     });
   }
 
-  if (window.ExamWork && window.ExamWork.route({ root: root, timerEl: timerEl, scriptUrl: SCRIPT_URL })) { /* work or marking page */ }
+  function paper(sm) { return sm.lesson === LESSON ? window.ExamWork.fromSections(SECTIONS) : null; }
+  if (window.ExamWork && window.ExamWork.route({ root: root, timerEl: timerEl, scriptUrl: SCRIPT_URL, paper: paper })) { /* work or marking page */ }
   else if (S.done) renderResults();
   else if (S.started) renderExam();
   else renderStart();

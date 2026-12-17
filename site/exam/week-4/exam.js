@@ -449,7 +449,12 @@
     });
   }
 
-  if (window.ExamWork && window.ExamWork.route({ root: root, timerEl: timerEl, scriptUrl: SCRIPT_URL })) { /* work or marking page */ }
+  function clipLeft(part) {
+    if (!part.clip) return "";
+    return '<h4>Recording</h4><audio controls preload="none" src="audio/' + part.clip + '.mp3"></audio><p class="script">' + esc(SCRIPTS[part.clip]) + '</p>';
+  }
+  function paper(sm) { return sm.lesson === LESSON ? window.ExamWork.fromSections(SECTIONS, clipLeft) : null; }
+  if (window.ExamWork && window.ExamWork.route({ root: root, timerEl: timerEl, scriptUrl: SCRIPT_URL, paper: paper })) { /* work or marking page */ }
   else if (S.done) renderResults();
   else if (S.started) renderExam();
   else renderStart();

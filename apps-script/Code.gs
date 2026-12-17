@@ -88,7 +88,9 @@ function saveScore_(data) {
     sh.getRange(sh.getLastRow(), COL.time).setNumberFormat('[h]:mm:ss');
     if (work.length) {
       var exam = clean_(data.exam, 40);
-      workSheet_().getRange(workSheet_().getLastRow() + 1, 1, work.length, WORK_HEADERS.length).setValues(work.map(function (w) {
+      var wsh = workSheet_(), first = wsh.getLastRow() + 1;
+      wsh.getRange(first, 7, work.length, 3).setNumberFormat('@'); // plain text: keep TRUE, 7:15 and 0903… as typed
+      wsh.getRange(first, 1, work.length, WORK_HEADERS.length).setValues(work.map(function (w) {
         var free = String(w.right) === '—'; // essays: the whole text, no right answer
         return [when, workId, name, exam, num_(w.n), clean_(w.sec, 4), clean_(w.q, 300), free ? cleanText_(w.given, 8000) : clean_(w.given, 120), clean_(w.right, 120), w.ok ? '✓' : '✗', '', ''];
       }));

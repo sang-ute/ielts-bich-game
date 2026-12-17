@@ -134,3 +134,48 @@ table.list th { border-bottom: 2px solid var(--ink); }
 .res.free { border-color: var(--accent); background: #f4f7fb; }
 .res.free .mark { color: var(--accent); }
 .essay { white-space: pre-wrap; background: #fff; border: 1px solid var(--line); padding: 0.6rem 0.8rem; margin: 0.4rem 0; font-size: 0.95rem; line-height: 1.55; }
+
+/* Answers shown on the test paper (View your work and marking): passage left, questions right */
+.paper.wide { max-width: 1240px; }
+.pp { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; align-items: start; margin-top: 0.75rem; }
+.pleft { position: sticky; top: 3.4rem; max-height: calc(100vh - 8.5rem); overflow-y: auto; border: 1px solid var(--line); background: #fcfbf8; padding: 1rem 1.25rem; }
+.pleft h4 { margin: 0 0 0.6rem; text-align: center; font-size: 1.15rem; }
+.pleft p { margin: 0 0 0.8rem; }
+.pleft audio, .pgroup audio { width: 100%; max-width: 460px; }
+.pright, .pbody { min-width: 0; }
+.pright .pgroup:first-child h3 { margin-top: 0; }
+.pbox { border: 1px solid var(--ink); padding: 0.5rem 0.8rem; margin: 0.5rem 0 1rem; }
+.pbox p { margin: 0.15rem 0; }
+.pbox p b:first-child { display: inline-block; min-width: 2rem; }
+.pbox-h { font-weight: 700; text-align: center; margin-bottom: 0.3rem; }
+.psub { margin: 1rem 0 0.3rem; }
+.res.pq { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; background: #fff; border: 1px solid var(--line); border-left: 5px solid; padding: 0.7rem 0.8rem; margin: 0.6rem 0; scroll-margin: 4rem; }
+.res.pq.ok { border-left-color: var(--ok); }
+.res.pq.bad { border-left-color: var(--bad); }
+.popts { list-style: none; margin: 0.2rem 0 0.4rem; padding: 0; display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.popts.list { flex-direction: column; }
+.popt { display: flex; align-items: baseline; gap: 0.45rem; border: 1px solid var(--line); border-radius: 3px; padding: 0.2rem 0.6rem; }
+.popt em { margin-left: auto; padding-left: 0.5rem; font-style: normal; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+.popt.chosen { border: 2px solid var(--bad); background: var(--bad-bg); font-weight: 700; }
+.popt.chosen em, .popt.chosen .pdot { color: var(--bad); }
+.popt.right { border: 2px solid var(--ok); background: #fff; }
+.popt.right.chosen { background: var(--ok-bg); }
+.popt.right em, .popt.right .pdot { color: var(--ok); }
+.pdot { font-weight: 700; min-width: 0.9rem; }
+.popts.row .pdot:empty { display: none; }
+.pgap { display: inline-block; min-width: 5rem; padding: 0 0.5rem; text-align: center; font-weight: 700; border: 2px solid var(--line); border-radius: 3px; }
+.res.ok .pgap { border-color: var(--ok); background: var(--ok-bg); }
+.res.bad .pgap { border-color: var(--bad); background: var(--bad-bg); }
+.pselrow { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: baseline; }
+.pkey { margin: 0.2rem 0; color: var(--ok); }
+.pnone { margin: 0.2rem 0; color: var(--bad); }
+.res.pq .why { margin: 0.2rem 0; color: var(--muted); font-size: 0.95rem; }
+.pnav { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; max-height: 6rem; overflow-y: auto; background: var(--paper); border-top: 2px solid var(--line); padding: 0.5rem 0; margin-top: 1.25rem; }
+.pnum { min-width: 1.9rem; border: 1px solid var(--line); background: #fff; padding: 0 0.25rem; border-radius: 2px; cursor: pointer; font-size: 0.9rem; }
+.pnum.ok { background: var(--ok-bg); border-color: var(--ok); }
+.pnum.bad { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 700; }
+.pnavl { font-weight: 700; font-size: 0.9rem; margin: 0 0.2rem 0 0.5rem; }
+@media (max-width: 720px) {
+  .pp { grid-template-columns: 1fr; gap: 0.75rem; }
+  .pleft { position: static; max-height: 50vh; }
+}

@@ -897,7 +897,47 @@
 
   /* ================================================================ go */
   var bar = document.querySelector(".bar"), paper = document.getElementById("exam");
-  var routed = window.ExamWork && window.ExamWork.route({ root: paper, timerEl: document.getElementById("timer"), scriptUrl: SCRIPT_URL });
+  // The whole test for the View your work and marking pages. Reading numbers are saved as 41–80, essays as 81–82.
+  function markPaper(sm) {
+    if (sm.lesson !== T.lesson) return null;
+    function group(sec, g) {
+      var pre = sec.toLowerCase(), add = sec === "R" ? 40 : 0, out = { head: g.head, instr: g.instr, before: "", items: [] }, sub = "";
+      function item(n, ui, prompt, more) {
+        var q = Q[pre + n], x = { n: add + n, num: n, ui: ui, prompt: prompt, options: q.opts, answer: q.answer, sub: sub };
+        if (q.kind === "choice") x.values = q.opts.map(function (o, i) { return LETTERS[i] + " " + o; });
+        Object.keys(more || {}).forEach(function (k) { x[k] = more[k]; });
+        sub = ""; out.items.push(x);
+      }
+      if (g.type === "notes") {
+        if (g.title) out.box = { rows: [[g.title, ""]] };
+        g.lines.forEach(function (line) {
+          if (/^## /.test(line)) { sub = line.slice(3); return; }
+          item(+line.match(/\{(\d+)\}/)[1], "text", line.replace(/\{\d+\}/, "{gap}"));
+        });
+      } else if (g.type === "summary") {
+        out.before = '<div class="pbox"><div class="pbox-h">' + esc(g.title) + '</div><p>' + esc(g.text).replace(/\{(\d+)\}/g, "<b>($1) ______</b>") + '</p></div>';
+        out.box = { title: "Words", rows: g.box };
+        Object.keys(g.answers).forEach(function (n) { item(+n, "select", "Gap " + n, { options: g.box.map(function (b) { return b[0] + " " + b[1]; }), values: g.box.map(function (b) { return b[0]; }) }); });
+      } else if (g.type === "match") {
+        if (g.map) out.before = mapSvg(g.map);
+        if (g.options.some(function (o) { return o[1]; })) out.box = { title: g.boxTitle, rows: g.options };
+        g.items.forEach(function (it) { item(it.n, "select", it.q, { options: g.options.map(function (o) { return o[0] + (o[1] ? " " + o[1] : ""); }), values: g.options.map(function (o) { return o[0]; }) }); });
+      } else g.items.forEach(function (it) { item(it.n, g.type === "mcq" ? "list" : "row", it.q, { letters: g.type === "mcq" }); });
+      return out;
+    }
+    return T.listening.parts.map(function (p, i) {
+      return { title: "Listening " + p.title, nav: i ? "" : "Listening", groups: p.groups.map(function (g, j) {
+        var x = group("L", g); if (!j) x.before = '<p><audio controls preload="none" src="' + esc(p.audio) + '"></audio></p>' + x.before; return x;
+      }) };
+    }).concat(T.reading.passages.map(function (p, i) {
+      return { title: "Reading Passage " + (i + 1), nav: i ? "" : "Reading", groups: p.groups.map(function (g) { return group("R", g); }),
+        left: '<h4>' + esc(p.title) + '</h4>' + p.paras.map(function (x) { return '<p>' + (x[0] ? '<b>' + esc(x[0]) + '</b> ' : "") + esc(x[1]) + '</p>'; }).join("") };
+    })).concat(T.writing.tasks.map(function (t, i) {
+      return { title: t.title, nav: i ? "" : "Writing", groups: [{ items: [{ n: 81 + i, num: i + 1 }] }],
+        left: t.prompt.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join("") + (t.chart ? chartSvg(t.chart) : "") };
+    }));
+  }
+  var routed = window.ExamWork && window.ExamWork.route({ root: paper, timerEl: document.getElementById("timer"), scriptUrl: SCRIPT_URL, paper: markPaper });
   if (routed) { app.hidden = true; }
   else {
     if (bar) bar.hidden = true; if (paper) paper.hidden = true;
